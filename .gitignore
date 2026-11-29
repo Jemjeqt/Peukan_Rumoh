@@ -1,0 +1,43 @@
+# Rahasia dan konfigurasi lokal
+.env
+.env.backup
+.env.production
+auth.json
+
+# Dependency dan hasil build
+/vendor
+/node_modules
+/dist
+/build
+/public/build
+/public/hot
+
+# Data runtime, log, dan cache
+/public/storage
+/storage/*.key
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+.phpunit.cache
+.phpunit.result.cache
+
+# Berkas cadangan, arsip, dan dump database
+*.sql
+*.sqlite
+*.backup
+*.zip
+*.docx
+
+# Editor dan alat lokal
+/.fleet
+/.idea
+/.vscode
+/.codegraph/
+__pycache__/
+
+# Hasil pengujian blackbox
+/tests/blackbox/artifacts/
+
+# Berkas khusus hosting pribadi
+/public/index.production.php
