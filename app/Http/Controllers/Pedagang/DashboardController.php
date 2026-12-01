@@ -56,7 +56,7 @@ class DashboardController extends Controller
         // Monthly revenue for last 6 months
         $monthlyRevenue = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
+            $date = now()->subMonthsNoOverflow($i);
             $amount = OrderItem::whereIn('product_id', $productIds)
                 ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
                 ->whereMonth('created_at', $date->month)
@@ -200,7 +200,7 @@ class DashboardController extends Controller
         // Monthly revenue
         $monthlyRevenue = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
+            $date = now()->subMonthsNoOverflow($i);
             $monthItems = OrderItem::whereIn('product_id', $productIds)
                 ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
                 ->whereMonth('created_at', $date->month)
