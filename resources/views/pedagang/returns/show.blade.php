@@ -55,7 +55,7 @@
                 <div class="bag">
                     <h3>Kirim uang kembali</h3>
                     <div class="big"><x-rupiah :nilai="$return->order->total" /></div>
-                    <p class="sub">Transfer ke pembeli, lalu unggah bukti.</p>
+                    <p class="sub">Sudah termasuk ongkos kirim <x-rupiah :nilai="$return->order->shipping_cost" />. Transfer ke pembeli, lalu unggah bukti.</p>
                     <form action="{{ route('pedagang.returns.send-refund', $return) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="field">
