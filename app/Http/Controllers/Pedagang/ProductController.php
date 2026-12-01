@@ -132,7 +132,7 @@ class ProductController extends Controller
         }
 
         $product->update($validated);
-        Pemantau::reviewProduct($product);
+        Pemantau::reviewProduct($product, $validated['is_active']);
 
         return $this->savedResponse($product, 'Produk berhasil diupdate');
     }

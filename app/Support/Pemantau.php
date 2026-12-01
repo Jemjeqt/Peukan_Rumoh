@@ -47,9 +47,10 @@ class Pemantau
     }
 
     /**
-     * Menonaktifkan produk yang melanggar kriteria dan mengaktifkannya lagi setelah diperbaiki.
+     * Menonaktifkan produk yang melanggar kriteria. Setelah diperbaiki, tahanan dilepas
+     * dan produk tampil sesuai pilihan pedagang.
      */
-    public static function reviewProduct(Product $product): void
+    public static function reviewProduct(Product $product, bool $tampilkan = true): void
     {
         $reasons = [];
         if (blank($product->image)) {
@@ -76,7 +77,7 @@ class Pemantau
         if ($reasons) {
             $product->update(['is_active' => false, 'rejection_reason' => Str::limit(implode('; ', $reasons), 250)]);
         } elseif ($product->rejection_reason) {
-            $product->update(['is_active' => true, 'rejection_reason' => null]);
+            $product->update(['is_active' => $tampilkan, 'rejection_reason' => null]);
         }
     }
 

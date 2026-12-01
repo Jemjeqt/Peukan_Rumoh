@@ -65,7 +65,7 @@
         </div>
         <input type="hidden" name="is_active" value="0">
         <label class="check">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active ?? true))>
+            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $ubah ? ($product->rejection_reason ? true : $product->is_active) : true))>
             Tampilkan di katalog
         </label>
         <div class="btns">
