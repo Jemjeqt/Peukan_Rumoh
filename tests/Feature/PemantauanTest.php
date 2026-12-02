@@ -41,7 +41,7 @@ class PemantauanTest extends TestCase
     private function order(User $seller, array $attributes): Order
     {
         $product = $this->product($seller);
-        $order = Order::create($attributes + ['user_id' => $this->user('pembeli')->id, 'total' => 15000]);
+        $order = Order::create($attributes + ['user_id' => $this->user('pembeli')->id, 'seller_id' => $product->user_id, 'total' => 15000]);
         OrderItem::create([
             'order_id' => $order->id,
             'product_id' => $product->id,
