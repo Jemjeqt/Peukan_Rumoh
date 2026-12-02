@@ -14,15 +14,8 @@ class OrderController extends Controller
     {
         $user = auth()->user();
 
-        // Get orders that contain this pedagang's products
-        $orderIds = DB::table('order_items')
-            ->join('products', 'order_items.product_id', '=', 'products.id')
-            ->where('products.user_id', $user->id)
-            ->pluck('order_items.order_id')
-            ->unique();
-
         $query = Order::with(['user', 'items.product'])
-            ->whereIn('id', $orderIds);
+            ->where('seller_id', $user->id);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);

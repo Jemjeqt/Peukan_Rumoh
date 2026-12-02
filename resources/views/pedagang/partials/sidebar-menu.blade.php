@@ -1,8 +1,7 @@
 @php
     $pesanBaru = \App\Models\Message::where('receiver_id', auth()->id())->where('is_read', false)->count();
-    $milikToko = fn ($query) => $query->where('user_id', auth()->id());
-    $pesananBaru = \App\Models\Order::where('status', 'paid')->whereHas('items.product', $milikToko)->count();
-    $returnMenunggu = \App\Models\ProductReturn::whereIn('status', ['pending', 'received'])->whereHas('order.items.product', $milikToko)->count();
+    $pesananBaru = \App\Models\Order::where('status', 'paid')->where('seller_id', auth()->id())->count();
+    $returnMenunggu = \App\Models\ProductReturn::whereIn('status', ['pending', 'received'])->whereHas('order', fn ($query) => $query->where('seller_id', auth()->id()))->count();
     $menu = [
         ['Dashboard', 'pedagang.dashboard', 'pedagang.dashboard', 'kisi', 0],
         ['Produk', 'pedagang.products.index', 'pedagang.products.*', 'kotak', 0],
