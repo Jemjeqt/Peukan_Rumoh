@@ -13,6 +13,7 @@ Mendekatkan pedagang pasar dengan pembeli lewat satu aplikasi: pesanan, pembayar
 | Nama | Peran |
 |---|---|
 | Azhar Khairu Hafidz | Modul Pedagang |
+| Nashrullah Al Himni Rusydi| Modul Kurir |
 
 Anggota lain menambahkan nama dan perannya sendiri lewat pull request.
 
