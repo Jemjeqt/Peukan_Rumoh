@@ -8,7 +8,7 @@
     <form method="GET" class="filters">
         <select name="status" class="input" aria-label="Status" onchange="this.form.submit()">
             <option value="">Semua status</option>
-            @foreach (['paid' => 'Sudah Dibayar', 'processing' => 'Diproses', 'ready_pickup' => 'Siap Diambil', 'shipped' => 'Dalam Pengiriman', 'completed' => 'Selesai'] as $nilai => $label)
+            @foreach (['paid' => 'Sudah Dibayar', 'processing' => 'Diproses', 'ready_pickup' => 'Siap Diambil', 'shipped' => 'Dalam Pengiriman', 'delivered' => 'Menunggu Konfirmasi', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $nilai => $label)
                 <option value="{{ $nilai }}" @selected(request('status') === $nilai)>{{ $label }}</option>
             @endforeach
         </select>
