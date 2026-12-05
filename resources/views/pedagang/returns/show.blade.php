@@ -36,8 +36,8 @@
                     <form action="{{ route('pedagang.returns.reject', $return) }}" method="POST">
                         @csrf
                         <div class="field">
-                            <label for="admin_notes">Alasan penolakan</label>
-                            <textarea class="input" id="admin_notes" name="admin_notes" maxlength="500" required></textarea>
+                            <label for="rejection_notes">Alasan penolakan</label>
+                            <textarea class="input" id="rejection_notes" name="rejection_notes" maxlength="500" required></textarea>
                         </div>
                         <button type="submit" class="btn btn-danger w">Tolak return</button>
                     </form>
@@ -67,10 +67,10 @@
                 </div>
             @endif
 
-            @if ($return->admin_notes)
+            @if ($return->rejection_notes)
                 <div class="soft">
                     <h3>Catatan</h3>
-                    <p>{{ $return->admin_notes }}</p>
+                    <p>{{ $return->rejection_notes }}</p>
                 </div>
             @endif
             @if ($return->refund_proof)

@@ -18,7 +18,7 @@ class ProductReturn extends Model
         'evidence',
         'type',
         'status',
-        'admin_notes',
+        'rejection_notes',
         'approved_at',
         'picked_up_at',
         'received_at',

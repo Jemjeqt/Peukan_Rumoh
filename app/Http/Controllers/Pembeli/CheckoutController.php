@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
@@ -39,11 +40,12 @@ class CheckoutController extends Controller
         $request->validate([
             'shipping_address' => 'required|string|max:500',
             'phone'            => 'required|string|max:20',
+            'payment_method'   => ['required', Rule::in(Order::PAYMENT_METHODS)],
             'notes'            => 'nullable|string|max:1000',
         ]);
 
         $orders = Order::createFromCart(Auth::id(), [
-            'payment_method'   => 'simulasi',
+            'payment_method'   => $request->payment_method,
             'shipping_address' => $request->shipping_address,
             'phone'            => $request->phone,
             'notes'            => $request->notes,

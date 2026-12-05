@@ -257,12 +257,10 @@ class ChatController extends Controller
         // Auto-detect: find latest order where one user is buyer and the other is seller
         $order = Order::with('items')
             ->where(function ($q) use ($me, $partnerId) {
-                $q->where('user_id', $me)
-                    ->whereHas('items.product', fn($q2) => $q2->where('user_id', $partnerId));
+                $q->where('user_id', $me)->where('seller_id', $partnerId);
             })
             ->orWhere(function ($q) use ($me, $partnerId) {
-                $q->where('user_id', $partnerId)
-                    ->whereHas('items.product', fn($q2) => $q2->where('user_id', $me));
+                $q->where('user_id', $partnerId)->where('seller_id', $me);
             })
             ->latest()
             ->first();

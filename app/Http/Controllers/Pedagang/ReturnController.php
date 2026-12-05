@@ -61,12 +61,12 @@ class ReturnController extends Controller
         }
 
         $validated = $request->validate([
-            'admin_notes' => 'required|string|max:500',
+            'rejection_notes' => 'required|string|max:500',
         ]);
 
         $return->update([
             'status' => 'rejected',
-            'admin_notes' => $validated['admin_notes'],
+            'rejection_notes' => $validated['rejection_notes'],
         ]);
 
         return back()->with('success', 'Permintaan return ditolak');

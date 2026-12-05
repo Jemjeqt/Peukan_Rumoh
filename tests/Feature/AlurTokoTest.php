@@ -59,7 +59,7 @@ class AlurTokoTest extends TestCase
     private function checkout()
     {
         return $this->actingAs($this->pembeli)
-            ->post(route('checkout.process'), ['shipping_address' => 'Alamat', 'phone' => '0800']);
+            ->post(route('checkout.process'), ['shipping_address' => 'Alamat', 'phone' => '0800', 'payment_method' => 'bank_transfer']);
     }
 
     public function test_checkout_memisah_pesanan_per_toko_dan_dibayar_satu_per_satu(): void

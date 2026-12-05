@@ -36,7 +36,7 @@ class OrderController extends Controller
         $request->validate([
             'shipping_address' => 'required|string|max:500',
             'phone' => 'required|string|max:20',
-            'payment_method' => 'required|in:cash,bank_transfer,e_wallet',
+            'payment_method' => ['required', Rule::in(Order::PAYMENT_METHODS)],
             'notes' => 'nullable|string|max:1000',
         ]);
 

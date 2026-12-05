@@ -34,7 +34,8 @@ class UatPedagangSeeder extends Seeder
                 'user_id' => $pembeli->id,
                 'shipping_address' => 'Jl. Teuku Umar No. 21, Banda Aceh',
                 'phone' => '081234567893',
-                'payment_method' => 'transfer',
+                'payment_method' => 'bank_transfer',
+                'seller_id' => $item[0]['product']->user_id,
             ], $atribut));
 
             foreach ($item as $baris) {
