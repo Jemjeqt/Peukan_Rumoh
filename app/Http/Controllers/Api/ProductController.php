@@ -97,7 +97,7 @@ class ProductController extends Controller
         }
 
         $product->update($validated);
-        Pemantau::reviewProduct($product);
+        Pemantau::reviewProduct($product, $request->boolean('is_active', true));
 
         return response()->json([
             'success' => true,
