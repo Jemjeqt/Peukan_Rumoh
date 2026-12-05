@@ -103,11 +103,11 @@ class AuthController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
+            'name' => 'sometimes|required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string',
-            'store_name' => 'nullable|string|max:255',
-            'store_description' => 'nullable|string',
+            'address' => 'nullable|string|max:500',
+            'store_name' => $user->isPedagang() ? 'sometimes|required|string|max:255' : 'nullable|string|max:255',
+            'store_description' => 'nullable|string|max:1000',
         ]);
 
         $user->update($validated);
