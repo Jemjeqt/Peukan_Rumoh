@@ -64,7 +64,7 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['nullable', 'in:pembeli,pedagang,kurir'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'address' => ['nullable', 'string'],
+            'address' => ['nullable', 'string', 'max:500'],
             'store_name' => ['nullable', 'string', 'max:255'],
             'store_description' => ['nullable', 'string', 'max:1000'],
         ]);

@@ -55,9 +55,9 @@ class ProductController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'description' => 'required|string',
+            'description' => 'required|string|max:5000',
             'price' => 'required|numeric|min:0|max:99999999.99',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0|max:1000000',
             'category' => ['required', 'string', Rule::exists('categories', 'name')->where('is_active', true)],
             'is_active' => 'boolean',
         ]);
@@ -85,9 +85,9 @@ class ProductController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|required|string',
+            'description' => 'sometimes|required|string|max:5000',
             'price' => 'sometimes|required|numeric|min:0|max:99999999.99',
-            'stock' => 'sometimes|required|integer|min:0',
+            'stock' => 'sometimes|required|integer|min:0|max:1000000',
             'category' => ['sometimes', 'required', 'string', Rule::exists('categories', 'name')->where('is_active', true)],
             'is_active' => 'boolean',
         ]);
