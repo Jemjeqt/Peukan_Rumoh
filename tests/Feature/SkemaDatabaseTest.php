@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Violation;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -75,5 +77,26 @@ class SkemaDatabaseTest extends TestCase
         $pelanggaran = Violation::create(['user_id' => $this->toko->id, 'order_id' => $order->id, 'type' => 'pesanan_tidak_diproses']);
 
         $this->assertTrue($pelanggaran->order->is($order));
+    }
+
+    public function test_produk_tidak_bisa_memakai_kategori_yang_tidak_terdaftar(): void
+    {
+        $this->expectException(QueryException::class);
+
+        $this->produk->update(['category' => 'TidakAda']);
+    }
+
+    public function test_nama_kategori_berubah_ikut_ke_produk(): void
+    {
+        Category::where('name', 'Sayuran')->update(['name' => 'Sayur Segar']);
+
+        $this->assertSame('Sayur Segar', $this->produk->fresh()->category);
+    }
+
+    public function test_kategori_yang_masih_dipakai_tidak_bisa_dihapus(): void
+    {
+        $this->expectException(QueryException::class);
+
+        Category::where('name', 'Sayuran')->delete();
     }
 }
