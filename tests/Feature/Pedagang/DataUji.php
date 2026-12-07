@@ -32,6 +32,7 @@ trait DataUji
     {
         $order = Order::create($attributes + [
             'user_id' => $this->user('pembeli')->id,
+            'seller_id' => $product->user_id,
             'total' => 15000,
             'shipping_cost' => 5000,
             'status' => 'completed',
