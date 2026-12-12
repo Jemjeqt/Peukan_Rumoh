@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class ApiKeamananPedagangTest extends TestCase
@@ -80,5 +83,35 @@ class ApiKeamananPedagangTest extends TestCase
     public function test_token_kedaluwarsa_diatur(): void
     {
         $this->assertGreaterThan(0, config('sanctum.expiration'));
+    }
+
+    public function test_ganti_email_pedagang_aktif_wajib_verifikasi_tapi_toko_tetap_aktif(): void
+    {
+        Notification::fake();
+        $pedagang = User::factory()->create([
+            'role' => 'pedagang',
+            'is_approved' => true,
+            'phone' => '08123',
+            'address' => 'Jl. A',
+            'store_name' => 'Toko A',
+            'store_description' => 'Toko sayur segar',
+        ]);
+        Sanctum::actingAs($pedagang);
+
+        $this->postJson('/api/pedagang/profile', [
+            'name' => $pedagang->name,
+            'email' => 'baru@example.com',
+            'phone' => '08123',
+            'address' => 'Jl. A',
+            'store_name' => 'Toko A',
+            'store_description' => 'Toko sayur segar',
+        ])->assertOk();
+
+        $pedagang->refresh();
+        $this->assertSame('baru@example.com', $pedagang->email);
+        $this->assertNull($pedagang->email_verified_at);
+        $this->assertTrue($pedagang->is_approved);
+        Notification::assertSentTo($pedagang, VerifyEmail::class);
+        $this->getJson('/api/pedagang/dashboard')->assertOk();
     }
 }
