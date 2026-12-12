@@ -3,7 +3,7 @@
 @section('title', 'Dashboard')
 @section('page_title', 'Halo, ' . (auth()->user()->store_name ?? auth()->user()->name))
 @section('page_subtitle')
-    {{ $tugas->count() + $returnTugas->count() > 0 ? ($tugas->count() + $returnTugas->count()) . ' hal menunggumu.' : 'Nggak ada yang menunggu. Santai dulu.' }}
+    {{ $jumlahTugas > 0 ? $jumlahTugas . ' hal menunggumu.' : 'Nggak ada yang menunggu. Santai dulu.' }}
 @endsection
 @section('header_actions')
     <div class="btns">

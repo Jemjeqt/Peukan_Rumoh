@@ -21,7 +21,7 @@
                 @php
                     $tujuan = match (true) {
                         $relatedOrder->user_id === auth()->id() => route('pembeli.orders.show', $relatedOrder),
-                        auth()->user()->isPedagang() => route('pedagang.orders.show', $relatedOrder),
+                        auth()->user()->isPedagang() && $relatedOrder->wasPaid() => route('pedagang.orders.show', $relatedOrder),
                         default => null,
                     };
                 @endphp

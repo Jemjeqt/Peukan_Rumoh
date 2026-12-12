@@ -19,10 +19,18 @@
                     <input class="input" type="tel" id="phone" name="phone" value="{{ old('phone', auth()->user()->phone) }}" required>
                 </div>
                 <div class="field">
+                    <label for="payment_method">Metode pembayaran</label>
+                    <select class="input" id="payment_method" name="payment_method" required>
+                        @foreach (['bank_transfer' => 'Transfer bank', 'e_wallet' => 'Dompet digital', 'cash' => 'Tunai'] as $nilai => $label)
+                            <option value="{{ $nilai }}" @selected(old('payment_method', 'bank_transfer') === $nilai)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="field">
                     <label for="notes">Catatan untuk pedagang dan kurir (opsional)</label>
                     <textarea class="input" id="notes" name="notes">{{ old('notes') }}</textarea>
                 </div>
-                <div class="note">Bayar dalam {{ config('pemantauan.batas_bayar_jam') }} jam. Setelah dibayar, pedagang punya {{ config('pemantauan.batas_proses_jam') }} jam untuk memproses.</div>
+                <div class="note">Bayar dalam {{ config('pemantauan.batas_bayar_jam') }} jam. Setelah dibayar, pedagang punya {{ config('pemantauan.batas_proses_jam') }} jam untuk memproses, lalu {{ config('pemantauan.batas_siap_jam') }} jam untuk menyiapkan.</div>
             </div>
             <div class="bag">
                 <h3>Pesananmu</h3>

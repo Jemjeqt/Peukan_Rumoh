@@ -49,6 +49,8 @@
                         Kurir dengan tugas paling sedikit dipilih otomatis.
                         @if ($order->status === 'paid' && $order->paid_at)
                             Proses sebelum {{ $order->paid_at->addHours(config('pemantauan.batas_proses_jam'))->translatedFormat('d M Y, H:i') }}, lewat batas pesanan dibatalkan.
+                        @elseif ($order->status === 'processing' && $order->processed_at)
+                            Tandai siap sebelum {{ $order->processed_at->addHours(config('pemantauan.batas_siap_jam'))->translatedFormat('d M Y, H:i') }}, lewat batas pesanan dibatalkan.
                         @endif
                     </div>
                 </div>
@@ -68,7 +70,7 @@
                 </div>
             @endif
             <h2 class="h2">Riwayat</h2>
-            <x-riwayat :langkah="['Pesanan dibuat' => $order->created_at, 'Dibayar' => $order->paid_at, 'Kurir ditugaskan' => $order->kurir_assigned_at, 'Diambil kurir' => $order->picked_up_at, 'Sampai' => $order->delivered_at]" />
+            <x-riwayat :langkah="['Pesanan dibuat' => $order->created_at, 'Dibayar' => $order->paid_at, 'Mulai diproses' => $order->processed_at, 'Kurir ditugaskan' => $order->kurir_assigned_at, 'Diambil kurir' => $order->picked_up_at, 'Sampai' => $order->delivered_at]" />
         </div>
     </div>
 @endsection

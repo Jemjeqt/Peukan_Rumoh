@@ -36,8 +36,8 @@
                     <form action="{{ route('pedagang.returns.reject', $return) }}" method="POST">
                         @csrf
                         <div class="field">
-                            <label for="admin_notes">Alasan penolakan</label>
-                            <textarea class="input" id="admin_notes" name="admin_notes" maxlength="500" required></textarea>
+                            <label for="rejection_notes">Alasan penolakan</label>
+                            <textarea class="input" id="rejection_notes" name="rejection_notes" maxlength="500" required></textarea>
                         </div>
                         <button type="submit" class="btn btn-danger w">Tolak return</button>
                     </form>
@@ -45,7 +45,8 @@
             @elseif ($return->status === 'received' && $return->type === 'replacement')
                 <div class="bag">
                     <h3>Barang sudah kembali</h3>
-                    <p class="sub">Kurir pengantar barang pengganti dipilih otomatis.</p>
+                    <p class="sub">Stok berkurang sejumlah barang pesanan. Kurir pengantar dipilih otomatis.</p>
+                    @error('stock') <div class="flash bad">{{ $message }}</div> @enderror
                     <form action="{{ route('pedagang.returns.send-replacement', $return) }}" method="POST">
                         @csrf
                         <button type="submit" class="btn w">Kirim barang pengganti</button>
@@ -55,7 +56,7 @@
                 <div class="bag">
                     <h3>Kirim uang kembali</h3>
                     <div class="big"><x-rupiah :nilai="$return->order->total" /></div>
-                    <p class="sub">Transfer ke pembeli, lalu unggah bukti.</p>
+                    <p class="sub">Sudah termasuk ongkos kirim <x-rupiah :nilai="$return->order->shipping_cost" />. Transfer ke pembeli, lalu unggah bukti.</p>
                     <form action="{{ route('pedagang.returns.send-refund', $return) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="field">
@@ -67,10 +68,10 @@
                 </div>
             @endif
 
-            @if ($return->admin_notes)
+            @if ($return->rejection_notes)
                 <div class="soft">
                     <h3>Catatan</h3>
-                    <p>{{ $return->admin_notes }}</p>
+                    <p>{{ $return->rejection_notes }}</p>
                 </div>
             @endif
             @if ($return->refund_proof)

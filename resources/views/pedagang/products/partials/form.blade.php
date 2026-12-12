@@ -10,6 +10,7 @@
     @csrf
     @if ($ubah)
         @method('PUT')
+        <input type="hidden" name="stock_awal" value="{{ $product->stock }}">
     @endif
     <div>
         <img id="pratinjau" class="arch" alt="Pratinjau foto produk" src="{{ $ubah ? $product->image_url : '' }}" @style(['display:none' => !($ubah && $product->image_url)])>
@@ -65,7 +66,7 @@
         </div>
         <input type="hidden" name="is_active" value="0">
         <label class="check">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active ?? true))>
+            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $ubah ? ($product->rejection_reason ? true : $product->is_active) : true))>
             Tampilkan di katalog
         </label>
         <div class="btns">

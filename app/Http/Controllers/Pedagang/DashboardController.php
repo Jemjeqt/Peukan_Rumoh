@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductReturn;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,54 +18,33 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        return view('pedagang.dashboard', $this->ringkasan(auth()->user()));
+    }
+
+    /** Data dashboard, dipakai halaman web dan API mobile. */
+    public function ringkasan(User $user): array
+    {
         $productIds = Product::where('user_id', $user->id)->pluck('id');
 
-        // Get revenue from order items (only this pedagang's products)
-        $getRevenue = function($query = null) use ($productIds) {
-            $base = OrderItem::whereIn('product_id', $productIds)
-                ->whereHas('order', function($q) {
-                    $q->whereNotIn('status', ['cancelled', 'pending']);
-                });
-            if ($query) $base = $query($base);
-            return $base->sum('subtotal');
-        };
-
-        // Revenue stats
-        $revenue = [
-            'total' => $getRevenue(),
-            'today' => $getRevenue(fn($q) => $q->whereDate('created_at', today())),
-            'this_week' => $getRevenue(fn($q) => $q->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])),
-            'this_month' => $getRevenue(fn($q) => $q->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)),
-            'this_year' => $getRevenue(fn($q) => $q->whereYear('created_at', now()->year)),
-        ];
+        $revenue = $this->revenue($user->id);
 
         // Daily revenue for last 7 days
         $dailyRevenue = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
-            $amount = OrderItem::whereIn('product_id', $productIds)
-                ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
-                ->whereDate('created_at', $date)
-                ->sum('subtotal');
             $dailyRevenue[] = [
                 'date' => $date->translatedFormat('d M'),
-                'amount' => (float) $amount,
+                'amount' => (float) OrderItem::soldBy($user->id, $date->copy()->startOfDay(), $date->copy()->endOfDay())->sum('subtotal'),
             ];
         }
 
         // Monthly revenue for last 6 months
         $monthlyRevenue = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $amount = OrderItem::whereIn('product_id', $productIds)
-                ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
-                ->whereMonth('created_at', $date->month)
-                ->whereYear('created_at', $date->year)
-                ->sum('subtotal');
+            $date = now()->subMonthsNoOverflow($i);
             $monthlyRevenue[] = [
                 'month' => $date->translatedFormat('M Y'),
-                'amount' => (float) $amount,
+                'amount' => (float) OrderItem::soldBy($user->id, $date->copy()->startOfMonth(), $date->copy()->endOfMonth())->sum('subtotal'),
             ];
         }
 
@@ -83,20 +63,20 @@ class DashboardController extends Controller
             ->pluck('order_items.order_id')
             ->unique();
 
-        $stats['total_orders'] = Order::whereIn('id', $orderIds)->whereNotIn('status', ['cancelled', 'pending'])->count();
+        $stats['total_orders'] = Order::whereIn('id', $orderIds)->sale()->count();
         $stats['pending_orders'] = Order::whereIn('id', $orderIds)->whereIn('status', ['paid', 'processing'])->count();
 
         // Recent orders
         $recentOrders = Order::with(['user', 'items.product'])
             ->whereIn('id', $orderIds)
+            ->paidOnce()
             ->latest()
             ->limit(5)
             ->get();
 
         // Top selling products
         $topProducts = OrderItem::select('product_id', DB::raw('SUM(quantity) as total_sold'), DB::raw('SUM(subtotal) as total_revenue'))
-            ->whereIn('product_id', $productIds)
-            ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
+            ->soldBy($user->id)
             ->groupBy('product_id')
             ->orderByDesc('total_revenue')
             ->limit(5)
@@ -111,24 +91,21 @@ class DashboardController extends Controller
             ->get();
 
         // Yang menunggu tindakan pedagang
-        $tugas = Order::with(['user', 'items.product'])
+        $tugasQuery = Order::with(['user', 'items.product'])
             ->whereIn('id', $orderIds)
-            ->whereIn('status', ['paid', 'processing'])
-            ->oldest()
-            ->limit(5)
-            ->get();
-
-        $returnTugas = ProductReturn::with(['user', 'order.items.product'])
+            ->whereIn('status', ['paid', 'processing']);
+        $returnQuery = ProductReturn::with(['user', 'order.items.product'])
             ->whereIn('order_id', $orderIds)
-            ->whereIn('status', ['pending', 'received'])
-            ->oldest()
-            ->limit(5)
-            ->get();
+            ->whereIn('status', ['pending', 'received']);
 
-        return view('pedagang.dashboard', compact(
-            'stats', 'revenue', 'dailyRevenue', 'monthlyRevenue', 
-            'recentOrders', 'topProducts', 'lowStockProducts', 'tugas', 'returnTugas'
-        ));
+        $jumlahTugas = $tugasQuery->count() + $returnQuery->count();
+        $tugas = $tugasQuery->oldest()->limit(5)->get();
+        $returnTugas = $returnQuery->oldest()->limit(5)->get();
+
+        return compact(
+            'stats', 'revenue', 'dailyRevenue', 'monthlyRevenue',
+            'recentOrders', 'topProducts', 'lowStockProducts', 'tugas', 'returnTugas', 'jumlahTugas'
+        );
     }
 
     /**
@@ -141,23 +118,7 @@ class DashboardController extends Controller
         $storeName = $user->store_name ?? $user->name;
         $productIds = Product::where('user_id', $user->id)->pluck('id');
 
-        // Helper function for revenue calculation
-        $getRevenue = function($query = null) use ($productIds) {
-            $base = OrderItem::whereIn('product_id', $productIds)
-                ->whereHas('order', function($q) {
-                    $q->whereNotIn('status', ['cancelled', 'pending']);
-                });
-            if ($query) $base = $query($base);
-            return (float) $base->sum('subtotal');
-        };
-
-        // Revenue data
-        $revenue = [
-            'total' => $getRevenue(),
-            'this_month' => $getRevenue(fn($q) => $q->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)),
-            'this_week' => $getRevenue(fn($q) => $q->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])),
-            'today' => $getRevenue(fn($q) => $q->whereDate('created_at', today())),
-        ];
+        $revenue = $this->revenue($user->id);
 
         // Stats
         $stats = [
@@ -165,18 +126,15 @@ class DashboardController extends Controller
             'active_products' => Product::where('user_id', $user->id)->where('is_active', true)->count(),
             'low_stock' => Product::where('user_id', $user->id)->where('stock', '<=', 5)->where('stock', '>', 0)->count(),
             'out_of_stock' => Product::where('user_id', $user->id)->where('stock', 0)->count(),
-            'total_orders' => Order::whereHas('items', fn($q) => $q->whereIn('product_id', $productIds))
-                ->whereNotIn('status', ['cancelled', 'pending'])->count(),
+            'total_orders' => Order::whereHas('items', fn($q) => $q->whereIn('product_id', $productIds))->sale()->count(),
         ];
+
+        $monthStart = now()->startOfMonth();
+        $monthEnd = now()->endOfMonth();
 
         // Top products
         $topProducts = OrderItem::select('product_id', DB::raw('SUM(quantity) as total_sold'), DB::raw('SUM(subtotal) as total_revenue'))
-            ->whereIn('product_id', $productIds)
-            ->whereHas('order', function($q) {
-                $q->whereMonth('created_at', now()->month)
-                  ->whereYear('created_at', now()->year)
-                  ->whereNotIn('status', ['cancelled', 'pending']);
-            })
+            ->soldBy($user->id, $monthStart, $monthEnd)
             ->groupBy('product_id')
             ->orderByDesc('total_revenue')
             ->limit(10)
@@ -187,29 +145,16 @@ class DashboardController extends Controller
         $dailyRevenue = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
-            $dayItems = OrderItem::whereIn('product_id', $productIds)
-                ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
-                ->whereDate('created_at', $date);
-            $dailyRevenue[] = [
-                'date' => $date->translatedFormat('d F Y'),
-                'count' => $dayItems->count(),
-                'amount' => (float) $dayItems->sum('subtotal'),
-            ];
+            $dailyRevenue[] = ['date' => $date->translatedFormat('d F Y')]
+                + $this->salesSummary($user->id, $date->copy()->startOfDay(), $date->copy()->endOfDay());
         }
 
         // Monthly revenue
         $monthlyRevenue = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $monthItems = OrderItem::whereIn('product_id', $productIds)
-                ->whereHas('order', fn($q) => $q->whereNotIn('status', ['cancelled', 'pending']))
-                ->whereMonth('created_at', $date->month)
-                ->whereYear('created_at', $date->year);
-            $monthlyRevenue[] = [
-                'month' => $date->translatedFormat('F Y'),
-                'count' => $monthItems->count(),
-                'amount' => (float) $monthItems->sum('subtotal'),
-            ];
+            $date = now()->subMonthsNoOverflow($i);
+            $monthlyRevenue[] = ['month' => $date->translatedFormat('F Y')]
+                + $this->salesSummary($user->id, $date->copy()->startOfMonth(), $date->copy()->endOfMonth());
         }
 
         // Products list
@@ -217,12 +162,7 @@ class DashboardController extends Controller
 
         // Order items
         $orderItems = OrderItem::with(['order.user', 'product'])
-            ->whereIn('product_id', $productIds)
-            ->whereHas('order', function($q) {
-                $q->whereMonth('created_at', now()->month)
-                  ->whereYear('created_at', now()->year)
-                  ->whereNotIn('status', ['cancelled', 'pending']);
-            })
+            ->soldBy($user->id, $monthStart, $monthEnd)
             ->latest()
             ->get();
 
@@ -244,5 +184,28 @@ class DashboardController extends Controller
         return $pdf->download($filename)
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
     }
-}
 
+    private function revenue(int $sellerId): array
+    {
+        $sum = fn($from = null, $to = null) => (float) OrderItem::soldBy($sellerId, $from, $to)->sum('subtotal');
+
+        return [
+            'total' => $sum(),
+            'today' => $sum(now()->startOfDay(), now()->endOfDay()),
+            'this_week' => $sum(now()->startOfWeek(), now()->endOfWeek()),
+            'this_month' => $sum(now()->startOfMonth(), now()->endOfMonth()),
+            'this_year' => $sum(now()->startOfYear(), now()->endOfYear()),
+        ];
+    }
+
+    /** `count` adalah jumlah pesanan, bukan baris barang. */
+    private function salesSummary(int $sellerId, $from, $to): array
+    {
+        $items = OrderItem::soldBy($sellerId, $from, $to);
+
+        return [
+            'count' => (clone $items)->distinct()->count('order_id'),
+            'amount' => (float) $items->sum('subtotal'),
+        ];
+    }
+}

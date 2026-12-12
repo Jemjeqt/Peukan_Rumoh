@@ -61,7 +61,7 @@
                     @endif
                     @if ($return->status === 'rejected')
                         <div class="gap"></div>
-                        <div class="flash bad">Ditolak pedagang: {{ $return->admin_notes ?? 'Tidak ada catatan' }}</div>
+                        <div class="flash bad">Ditolak pedagang: {{ $return->rejection_notes ?? 'Tidak ada catatan' }}</div>
                     @endif
                     <div class="gap"></div>
                     <x-riwayat-return :return="$return" />

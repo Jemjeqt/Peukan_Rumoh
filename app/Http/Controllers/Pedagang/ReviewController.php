@@ -46,4 +46,18 @@ class ReviewController extends Controller
 
         return view('pedagang.reviews.index', compact('reviews', 'stats', 'products'));
     }
+
+    public function reply(Request $request, Review $review)
+    {
+        abort_unless((int) $review->product->user_id === (int) auth()->id(), 403);
+
+        // Satu kantong galat per ulasan, supaya pesan tampil di form yang benar.
+        $validated = $request->validateWithBag("balasan{$review->id}", [
+            'reply' => 'required|string|max:500',
+        ]);
+
+        $review->update($validated + ['replied_at' => now()]);
+
+        return back()->with('success', 'Balasan disimpan');
+    }
 }

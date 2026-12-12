@@ -51,7 +51,7 @@ class BugAuditTest extends TestCase
     private function order(string $status, ?Product $product = null): Order
     {
         $product ??= $this->product();
-        $order = Order::create(['user_id' => $this->pembeli->id, 'total' => 25000, 'status' => $status]);
+        $order = Order::create(['user_id' => $this->pembeli->id, 'seller_id' => $product->user_id, 'total' => 25000, 'status' => $status, 'paid_at' => in_array($status, ['pending', 'cancelled']) ? null : now()]);
         OrderItem::create([
             'order_id' => $order->id,
             'product_id' => $product->id,
@@ -236,7 +236,7 @@ class BugAuditTest extends TestCase
         $this->pembeli->carts()->create(['product_id' => $product->id, 'quantity' => 2]);
 
         $this->actingAs($this->pembeli)
-            ->post(route('checkout.process'), ['shipping_address' => 'Alamat', 'phone' => '0800'])
+            ->post(route('checkout.process'), ['shipping_address' => 'Alamat', 'phone' => '0800', 'payment_method' => 'cash'])
             ->assertSessionHasErrors('stock');
 
         $this->assertSame(0, Order::count());

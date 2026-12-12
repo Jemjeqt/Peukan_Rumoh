@@ -51,7 +51,7 @@ class AuditAkhirTest extends TestCase
     {
         $product ??= $this->product();
         $order = Order::create([
-            'user_id' => $this->pembeli->id, 'kurir_id' => $this->kurir->id,
+            'user_id' => $this->pembeli->id, 'seller_id' => $product->user_id, 'kurir_id' => $this->kurir->id,
             'total' => 15000, 'shipping_cost' => 5000, 'status' => $status,
         ]);
         OrderItem::create([
@@ -97,9 +97,13 @@ class AuditAkhirTest extends TestCase
 
         $this->actingAs($orangLain)
             ->get(route('chat.show', ['user' => $this->pembeli, 'order_id' => $order->id]))
-            ->assertOk()->assertDontSee("Pesanan #{$order->id}");
+            ->assertForbidden();
 
         $this->postJson(route('chat.send', $this->pembeli), ['body' => 'Halo', 'order_id' => $order->id])
+            ->assertForbidden();
+
+        $this->actingAs($this->pedagang)
+            ->postJson(route('chat.send', $this->pembeli), ['body' => 'Halo', 'order_id' => 999999])
             ->assertJsonValidationErrors('order_id');
         $this->assertSame(0, Message::count());
     }
@@ -169,8 +173,8 @@ class AuditAkhirTest extends TestCase
         $return = $this->returnFor($this->order('completed'), 'pending');
 
         $this->actingAs($this->pedagang)
-            ->post(route('pedagang.returns.reject', $return), [])->assertSessionHasErrors('admin_notes');
-        $this->post(route('pedagang.returns.reject', $return), ['admin_notes' => 'Bukti kurang'])
+            ->post(route('pedagang.returns.reject', $return), [])->assertSessionHasErrors('rejection_notes');
+        $this->post(route('pedagang.returns.reject', $return), ['rejection_notes' => 'Bukti kurang'])
             ->assertSessionHas('success');
         $this->assertSame('rejected', $return->fresh()->status);
     }
