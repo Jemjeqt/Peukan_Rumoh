@@ -17,23 +17,24 @@ class ChatController extends Controller
     {
         $saya = $request->user()->id;
 
-        $semua = Message::where('sender_id', $saya)
-            ->orWhere('receiver_id', $saya)
-            ->latest('id')
-            ->get()
-            ->groupBy(fn (Message $pesan) => $pesan->sender_id === $saya ? $pesan->receiver_id : $pesan->sender_id);
+        $terakhirPerLawan = Message::where(fn ($query) => $query->where('sender_id', $saya)->orWhere('receiver_id', $saya))
+            ->selectRaw('MAX(id) as id, CASE WHEN sender_id = ? THEN receiver_id ELSE sender_id END as lawan_id', [$saya])
+            ->groupBy('lawan_id')
+            ->orderByDesc('id')
+            ->get();
 
-        $lawan = User::whereIn('id', $semua->keys())->get()->keyBy('id');
+        $terakhir = Message::whereIn('id', $terakhirPerLawan->pluck('id'))->get()->keyBy('id');
+        $belumDibaca = Message::where('receiver_id', $saya)->where('is_read', false)
+            ->selectRaw('sender_id, COUNT(*) as total')
+            ->groupBy('sender_id')
+            ->pluck('total', 'sender_id');
+        $lawan = User::whereIn('id', $terakhirPerLawan->pluck('lawan_id'))->get()->keyBy('id');
 
-        $percakapan = $semua->map(function ($pesan, $lawanId) use ($saya, $lawan) {
-            $terakhir = $pesan->first();
-
-            return [
-                'partner' => ['id' => $lawanId, 'name' => $lawan[$lawanId]->name ?? 'Pengguna dihapus'],
-                'last_message' => $this->tampil($terakhir, $saya),
-                'unread_count' => $pesan->where('receiver_id', $saya)->where('is_read', false)->count(),
-            ];
-        })->values();
+        $percakapan = $terakhirPerLawan->map(fn ($baris) => [
+            'partner' => ['id' => (int) $baris->lawan_id, 'name' => $lawan[$baris->lawan_id]->name ?? 'Pengguna dihapus'],
+            'last_message' => $this->tampil($terakhir[$baris->id], $saya),
+            'unread_count' => (int) ($belumDibaca[$baris->lawan_id] ?? 0),
+        ])->values();
 
         return response()->json([
             'success' => true,

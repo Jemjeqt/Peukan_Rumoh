@@ -1,8 +1,19 @@
 class ApiConfig {
-  // 10.0.2.2 = localhost komputer jika dijalankan di emulator Android.
-  // Untuk HP asli, ganti dengan IP komputer di jaringan yang sama.
-  static const String ip = '10.0.2.2';
-  static const String port = '8000';
+  // Nilai bawaan untuk emulator Android (10.0.2.2 = localhost komputer).
+  // HP asli atau server produksi: flutter run --dart-define=API_HOST=192.168.1.5
+  // Rilis wajib HTTPS: --dart-define=API_SCHEME=https --dart-define=API_PORT=443
+  static const String scheme = String.fromEnvironment(
+    'API_SCHEME',
+    defaultValue: 'http',
+  );
+  static const String ip = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: '10.0.2.2',
+  );
+  static const String port = String.fromEnvironment(
+    'API_PORT',
+    defaultValue: '8000',
+  );
 
-  static const String baseUrl = 'http://$ip:$port/api';
+  static const String baseUrl = '$scheme://$ip:$port/api';
 }

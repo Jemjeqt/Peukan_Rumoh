@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_theme.dart';
@@ -40,7 +41,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID');
 
-  final prefs = PrefService(await SharedPreferences.getInstance());
+  final prefs = await PrefService.buka(
+    await SharedPreferences.getInstance(),
+    const FlutterSecureStorage(),
+  );
   final api = ApiService(prefs: prefs, db: LocalDb.instance);
 
   runApp(PeukanRumohApp(api: api, prefs: prefs));

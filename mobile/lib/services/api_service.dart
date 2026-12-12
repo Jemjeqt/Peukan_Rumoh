@@ -173,12 +173,17 @@ class ApiService {
     final body = await post('/login', {'email': email, 'password': password});
     final user = User.fromJson(body['user'] as Map<String, dynamic>);
 
+    await prefs.saveSession(body['token'] as String, user);
+
     if (!user.isPedagang) {
-      await post('/logout'); // token baru tidak boleh tersisa di server
+      try {
+        await logout(); // token baru tidak boleh tersisa di server
+      } on ApiException {
+        // Sesi lokal sudah dihapus oleh logout; pesan utama tetap dilempar.
+      }
       throw ApiException('Aplikasi ini khusus akun pedagang', 403);
     }
 
-    await prefs.saveSession(body['token'] as String, user);
     return user;
   }
 
