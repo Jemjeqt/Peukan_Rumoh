@@ -15,7 +15,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['pedagang'])->active()->inStock();
+        $query = Product::with('pedagang:id,name,store_name,store_logo')->active()->inStock();
 
         if ($request->filled('category')) {
             $query->where('category', $request->category);
@@ -39,7 +39,8 @@ class ProductController extends Controller
             return response()->json(['success' => false, 'message' => 'Produk tidak tersedia'], 404);
         }
 
-        $product->load(['pedagang']);
+        // isSellable() memuat relasi user lengkap; buang sebelum dikirim ke publik.
+        $product->unsetRelation('user')->load('pedagang:id,name,store_name,store_logo');
 
         return response()->json([
             'success' => true,

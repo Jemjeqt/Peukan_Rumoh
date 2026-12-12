@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:peukan_rumoh/cubits/theme_cubit.dart';
@@ -43,6 +44,29 @@ void main() {
     expect(prefs.user, isNull);
     expect(prefs.themeMode, 'dark');
   });
+
+  test(
+    'token lama di SharedPreferences dipindah ke penyimpanan aman',
+    () async {
+      SharedPreferences.setMockInitialValues({'token': 'token-lama'});
+      FlutterSecureStorage.setMockInitialValues({});
+      final prefs = await PrefService.buka(
+        await SharedPreferences.getInstance(),
+        const FlutterSecureStorage(),
+      );
+
+      expect(prefs.token, 'token-lama');
+      final mentah = await SharedPreferences.getInstance();
+      expect(mentah.getString('token'), isNull);
+      expect(
+        await const FlutterSecureStorage().read(key: 'token'),
+        'token-lama',
+      );
+
+      await prefs.clearSession();
+      expect(await const FlutterSecureStorage().read(key: 'token'), isNull);
+    },
+  );
 
   test('User.fromJson membaca is_approved dari angka 0/1', () {
     final user = User.fromJson({

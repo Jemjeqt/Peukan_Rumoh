@@ -9,6 +9,7 @@ use App\Support\Pemantau;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -17,7 +18,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|min:8|confirmed',
             'role' => 'nullable|in:pembeli,pedagang,kurir',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
@@ -41,8 +42,7 @@ class AuthController extends Controller
                 ? 'Registrasi berhasil'
                 : 'Registrasi berhasil. Verifikasi email dan lengkapi data untuk mengaktifkan akun.',
             'user' => $user,
-            'token' => $user->createToken('auth-token')->plainTextToken,
-        ], 201);
+        ] + ($user->is_approved ? ['token' => $user->createToken('auth-token')->plainTextToken] : []), 201);
     }
 
     public function login(Request $request)
@@ -172,6 +172,11 @@ class AuthController extends Controller
         }
 
         $user->update(['password' => Hash::make($request->new_password)]);
+
+        $sekarang = $user->currentAccessToken();
+        $user->tokens()
+            ->when($sekarang instanceof PersonalAccessToken, fn ($query) => $query->whereKeyNot($sekarang->getKey()))
+            ->delete();
 
         return response()->json([
             'success' => true,

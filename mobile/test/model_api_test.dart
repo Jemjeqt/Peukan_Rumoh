@@ -11,10 +11,19 @@ import 'package:peukan_rumoh/services/pref_service.dart';
 import 'package:peukan_rumoh/utils/helpers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<ApiService> buatApi(http.Client client, {String? token}) async {
+class DbPalsu implements LocalDb {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+Future<ApiService> buatApi(
+  http.Client client, {
+  String? token,
+  LocalDb? db,
+}) async {
   SharedPreferences.setMockInitialValues({'token': ?token});
   final prefs = PrefService(await SharedPreferences.getInstance());
-  return ApiService(client: client, prefs: prefs, db: LocalDb.instance);
+  return ApiService(client: client, prefs: prefs, db: db ?? LocalDb.instance);
 }
 
 void main() {
@@ -156,6 +165,47 @@ void main() {
             .having((e) => e.statusCode, 'statusCode', 422),
       ),
     );
+  });
+
+  test('login akun non-pedagang mencabut token baru di server', () async {
+    final permintaan = <String>[];
+    final api = await buatApi(
+      MockClient((request) async {
+        permintaan.add(
+          '${request.method} ${request.url.path} ${request.headers['Authorization']}',
+        );
+        if (request.url.path.endsWith('/login')) {
+          return http.Response(
+            jsonEncode({
+              'token': 'token-baru',
+              'user': {
+                'id': 2,
+                'name': 'Pembeli',
+                'email': 'p@p.com',
+                'role': 'pembeli',
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response('{"success":true}', 200);
+      }),
+      db: DbPalsu(),
+    );
+
+    await expectLater(
+      api.login('p@p.com', 'rahasia123'),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          'Aplikasi ini khusus akun pedagang',
+        ),
+      ),
+    );
+
+    expect(permintaan.last, 'POST /api/logout Bearer token-baru');
+    expect(api.prefs.token, isNull);
   });
 
   test('ApiService memanggil onUnauthorized saat 401 dengan token', () async {
