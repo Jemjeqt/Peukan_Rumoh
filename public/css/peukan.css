@@ -78,7 +78,7 @@ input[type=file].input { padding: 10px 14px; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
 .filters > a { padding: 9px 19px; border-radius: 40px; background: var(--isian); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 13px; }
 .filters > a.on { background: var(--rimba); color: #fff; }
-.filters select.input { width: auto; min-width: 180px; }
+.filters select.input, .filters input[type=month] { width: auto; min-width: 180px; }
 .search { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 5px 5px 20px; border-radius: 40px; background: var(--isian); }
 .search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; outline-offset: 0; }
 .filters .search { width: min(380px, 100%); margin-left: auto; }
@@ -135,6 +135,7 @@ input[type=file].input { padding: 10px 14px; }
 .row .t b { display: block; font-size: 15px; }
 .row .t span { display: block; font-size: 12.5px; color: var(--abu); }
 .row.on { padding-inline: 16px; border: 0; border-radius: 60px; background: var(--hijau-muda); }
+.row.on > .t:first-child { padding-left: 14px; }
 a.row { color: inherit; text-decoration: none; }
 .thumb { width: 60px; height: 60px; flex: none; border-radius: 50%; object-fit: cover; background: var(--isian); }
 .thumb.xl { width: 88px; height: 88px; }
@@ -268,6 +269,14 @@ a.row { color: inherit; text-decoration: none; }
 .speech > div { flex: 1; min-width: 0; padding: 16px 24px; border-radius: 6px 32px 32px 32px; background: var(--isian); }
 .speech p { margin: 6px 0; font-size: 15px; overflow-wrap: anywhere; }
 .speech small { color: var(--abu); }
+.reply { margin-top: 12px; padding: 10px 18px; border-radius: 6px 22px 22px 22px; background: var(--hijau-muda); }
+.reply b { font-size: 12.5px; color: var(--hijau-tua); }
+.reply p { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.reply-form { margin-top: 12px; }
+.reply-form summary { display: inline-flex; list-style: none; }
+.reply-form summary::-webkit-details-marker { display: none; }
+.rail .count[hidden] { display: none; }
+a.toast { text-decoration: none; }
 
 /* rute kurir */
 .route { position: relative; padding-left: 86px; }
@@ -388,6 +397,7 @@ a.row:hover b { text-decoration: underline; }
     .rail .mark { display: none; }
     .rail a, .rail button { width: 62px; min-height: 52px; }
     .rail form { margin: 0; }
+    #kabar-notifikasi { bottom: 84px; }
     .stage { padding-top: 24px; border-radius: 0; }
     .row { flex-wrap: wrap; gap: 12px; }
     .row.on { border-radius: 28px; }

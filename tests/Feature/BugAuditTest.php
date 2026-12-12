@@ -51,7 +51,7 @@ class BugAuditTest extends TestCase
     private function order(string $status, ?Product $product = null): Order
     {
         $product ??= $this->product();
-        $order = Order::create(['user_id' => $this->pembeli->id, 'seller_id' => $product->user_id, 'total' => 25000, 'status' => $status]);
+        $order = Order::create(['user_id' => $this->pembeli->id, 'seller_id' => $product->user_id, 'total' => 25000, 'status' => $status, 'paid_at' => in_array($status, ['pending', 'cancelled']) ? null : now()]);
         OrderItem::create([
             'order_id' => $order->id,
             'product_id' => $product->id,

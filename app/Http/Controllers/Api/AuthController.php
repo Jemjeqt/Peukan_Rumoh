@@ -133,15 +133,16 @@ class AuthController extends Controller
         $user = $request->user();
 
         // Delete old avatar if exists
-        if ($user->store_logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->store_logo)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->store_logo);
+        $old = $user->getRawOriginal('avatar');
+        if ($old && \Illuminate\Support\Facades\Storage::disk('public')->exists($old)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
         }
 
         // Store new avatar
         $path = $request->file('avatar')->store('avatars', 'public');
 
         // Update user with new avatar path
-        $user->update(['store_logo' => $path]);
+        $user->update(['avatar' => $path]);
 
         return response()->json([
             'success' => true,

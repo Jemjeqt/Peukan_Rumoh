@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\User;
 use App\Support\Pemantau;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -47,6 +48,15 @@ class ProfileController extends Controller
     {
         $user = auth()->user();
 
+        $validated = $request->validate($this->aturanProfil($user));
+        $this->simpanProfil($user, $validated);
+
+        return redirect()->back()->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    /** Dipakai halaman web dan API mobile. */
+    public function aturanProfil(User $user): array
+    {
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
@@ -61,25 +71,27 @@ class ProfileController extends Controller
             $rules['store_logo'] = ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'];
         }
 
-        $validated = $request->validate($rules);
+        return $rules;
+    }
 
+    /** [$validated] hasil validasi dengan [aturanProfil]; store_logo berupa berkas unggahan. */
+    public function simpanProfil(User $user, array $validated): void
+    {
         // Handle store logo upload
-        if ($request->hasFile('store_logo')) {
+        if (isset($validated['store_logo'])) {
             // Delete old logo
             if ($user->store_logo) {
                 Storage::disk('public')->delete($user->store_logo);
             }
-            $validated['store_logo'] = $request->file('store_logo')->store('store-logos', 'public');
+            $validated['store_logo'] = $validated['store_logo']->store('store-logos', 'public');
         }
 
-        if ($request->input('email') !== $user->email && !$user->isPembeli() && !$user->is_approved) {
+        if ($validated['email'] !== $user->email && !$user->isPembeli() && !$user->is_approved) {
             $user->forceFill(['email_verified_at' => null]);
         }
 
         $user->update($validated);
         Pemantau::activate($user);
-
-        return redirect()->back()->with('success', 'Profil berhasil diperbarui!');
     }
 
     /**

@@ -45,7 +45,8 @@
             @elseif ($return->status === 'received' && $return->type === 'replacement')
                 <div class="bag">
                     <h3>Barang sudah kembali</h3>
-                    <p class="sub">Kurir pengantar barang pengganti dipilih otomatis.</p>
+                    <p class="sub">Stok berkurang sejumlah barang pesanan. Kurir pengantar dipilih otomatis.</p>
+                    @error('stock') <div class="flash bad">{{ $message }}</div> @enderror
                     <form action="{{ route('pedagang.returns.send-replacement', $return) }}" method="POST">
                         @csrf
                         <button type="submit" class="btn w">Kirim barang pengganti</button>

@@ -13,6 +13,8 @@
         'keranjang' => '<path d="M3 9h18l-2 10.5H5z"/><path d="M8 9l3-5.5M16 9l-3-5.5M9.5 13v3M14.5 13v3"/>',
         'cari' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5"/>',
         'truk' => '<path d="M2.5 6.5h11v10h-11zM13.5 10h4.5l3.5 3.5v3h-8"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+        'dompet' => '<path d="M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V6a1.5 1.5 0 0 1 1.5-1.5H17"/><path d="M15.5 13.5h1"/>',
+        'lonceng' => '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
     ];
 @endphp
 <svg viewBox="0 0 24 24" aria-hidden="true">{!! $jalur[$nama] !!}</svg>

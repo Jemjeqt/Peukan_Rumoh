@@ -30,7 +30,7 @@
                     <label for="notes">Catatan untuk pedagang dan kurir (opsional)</label>
                     <textarea class="input" id="notes" name="notes">{{ old('notes') }}</textarea>
                 </div>
-                <div class="note">Bayar dalam {{ config('pemantauan.batas_bayar_jam') }} jam. Setelah dibayar, pedagang punya {{ config('pemantauan.batas_proses_jam') }} jam untuk memproses.</div>
+                <div class="note">Bayar dalam {{ config('pemantauan.batas_bayar_jam') }} jam. Setelah dibayar, pedagang punya {{ config('pemantauan.batas_proses_jam') }} jam untuk memproses, lalu {{ config('pemantauan.batas_siap_jam') }} jam untuk menyiapkan.</div>
             </div>
             <div class="bag">
                 <h3>Pesananmu</h3>

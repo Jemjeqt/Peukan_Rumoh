@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\NotificationController;
 
 // Pedagang Controllers
 use App\Http\Controllers\Pedagang\DashboardController as PedagangDashboardController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Pedagang\ProductController as PedagangProductController
 use App\Http\Controllers\Pedagang\OrderController as PedagangOrderController;
 use App\Http\Controllers\Pedagang\ReturnController as PedagangReturnController;
 use App\Http\Controllers\Pedagang\ReviewController as PedagangReviewController;
+use App\Http\Controllers\Pedagang\TransactionController as PedagangTransactionController;
 
 // Kurir Controllers
 use App\Http\Controllers\Kurir\DashboardController as KurirDashboardController;
@@ -87,6 +89,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::get('/checkout/pay/{order}', [CheckoutController::class, 'payOrder'])->name('checkout.pay-order');
 
+    // Notifikasi pedagang dan kurir
+    Route::prefix('notifications')->name('notifications.')->controller(NotificationController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/unread', 'unread')->name('unread');
+        Route::post('/read-all', 'readAll')->name('read-all');
+        Route::get('/{notification}', 'open')->name('open');
+    });
+
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
@@ -128,6 +138,10 @@ Route::middleware(['auth', 'pedagang', 'approved'])->prefix('pedagang')->name('p
 
     // Reviews
     Route::get('/reviews', [PedagangReviewController::class, 'index'])->name('reviews.index');
+    Route::post('/reviews/{review}/reply', [PedagangReviewController::class, 'reply'])->name('reviews.reply');
+
+    // Riwayat transaksi
+    Route::get('/transactions', [PedagangTransactionController::class, 'index'])->name('transactions.index');
 
     // Report Export
     Route::get('/report/export', [PedagangDashboardController::class, 'exportReport'])->name('report.export');

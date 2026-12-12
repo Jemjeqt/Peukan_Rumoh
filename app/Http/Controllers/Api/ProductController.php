@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Support\Pemantau;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -90,11 +92,31 @@ class ProductController extends Controller
             'stock' => 'sometimes|required|integer|min:0|max:1000000',
             'category' => ['sometimes', 'required', 'string', Rule::exists('categories', 'name')->where('is_active', true)],
             'is_active' => 'boolean',
+            'stock_awal' => 'nullable|integer',
         ]);
 
         if ($request->has('is_active')) {
             $validated['is_active'] = $request->boolean('is_active');
         }
+
+        $stockAwal = $validated['stock_awal'] ?? null;
+        unset($validated['stock_awal']);
+
+        DB::transaction(function () use ($product, &$validated, $stockAwal) {
+            if ($stockAwal === null || !isset($validated['stock'])) {
+                return;
+            }
+
+            $stok = Product::lockForUpdate()->find($product->id)->stock;
+
+            if ((int) $validated['stock'] === $stockAwal) {
+                unset($validated['stock']);
+            } elseif ($stok !== $stockAwal) {
+                throw ValidationException::withMessages([
+                    'stock' => "Stok berubah menjadi $stok selama form dibuka. Periksa angkanya lalu simpan lagi.",
+                ]);
+            }
+        });
 
         $product->update($validated);
         Pemantau::reviewProduct($product, $request->boolean('is_active', true));

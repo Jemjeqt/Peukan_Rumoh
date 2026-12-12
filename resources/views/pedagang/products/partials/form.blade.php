@@ -10,6 +10,7 @@
     @csrf
     @if ($ubah)
         @method('PUT')
+        <input type="hidden" name="stock_awal" value="{{ $product->stock }}">
     @endif
     <div>
         <img id="pratinjau" class="arch" alt="Pratinjau foto produk" src="{{ $ubah ? $product->image_url : '' }}" @style(['display:none' => !($ubah && $product->image_url)])>

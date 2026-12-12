@@ -123,5 +123,6 @@ class DatabaseSeeder extends Seeder
         echo "- Pembeli: pembeli@peukanrumoh.com\n";
 
         $this->call(PedagangDuaSeeder::class);
+        $this->call(DemoPedagangLengkapSeeder::class);
     }
 }

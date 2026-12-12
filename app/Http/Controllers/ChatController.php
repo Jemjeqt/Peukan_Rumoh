@@ -65,7 +65,7 @@ class ChatController extends Controller
      */
     public function show(User $user, Request $request)
     {
-        abort_if(Auth::id() === $user->id, 403);
+        abort_unless(Auth::user()->bolehMengobrolDengan($user), 403);
 
         $me = Auth::id();
 
@@ -138,7 +138,7 @@ class ChatController extends Controller
      */
     public function send(Request $request, User $user)
     {
-        abort_if(Auth::id() === $user->id, 403);
+        abort_unless(Auth::user()->bolehMengobrolDengan($user), 403);
 
         $me = Auth::id();
 
@@ -185,7 +185,7 @@ class ChatController extends Controller
      */
     public function getMessages(Request $request, User $user)
     {
-        abort_if(Auth::id() === $user->id, 403);
+        abort_unless(Auth::user()->bolehMengobrolDengan($user), 403);
 
         $me    = Auth::id();
         $after = (int) $request->input('after', 0);

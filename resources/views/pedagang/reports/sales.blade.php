@@ -194,7 +194,7 @@
 
     <!-- Daily Revenue -->
     <div class="section">
-        <div class="section-title">📅 PENDAPATAN 7 HARI TERAKHIR</div>
+        <div class="section-title">PENDAPATAN 7 HARI TERAKHIR</div>
         <table>
             <thead>
                 <tr>
@@ -291,7 +291,7 @@
             <tbody>
                 @forelse($orderItems as $item)
                 <tr>
-                    <td>{{ $item->created_at->format('d/m/Y') }}</td>
+                    <td>{{ $item->order->paid_at->format('d/m/Y') }}</td>
                     <td>#{{ $item->order_id }}</td>
                     <td>{{ $item->order->user->name ?? 'N/A' }}</td>
                     <td>{{ $item->product->name ?? 'N/A' }}</td>

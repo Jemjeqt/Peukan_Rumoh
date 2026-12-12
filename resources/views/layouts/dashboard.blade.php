@@ -29,4 +29,31 @@
             @yield('content')
         </main>
     </div>
+    <a id="kabar-notifikasi" class="flash info toast" href="{{ route('notifications.index') }}" role="status" hidden></a>
+    <script>
+        // Cek notifikasi baru selama halaman terbuka.
+        (() => {
+            const menu = document.getElementById('menu-notifikasi');
+            const kabar = document.getElementById('kabar-notifikasi');
+            let terakhir = {{ auth()->user()->unreadNotifications()->count() }};
+            setInterval(async () => {
+                if (document.hidden) return;
+                const jawaban = await fetch(@js(route('notifications.unread')), { headers: { 'Accept': 'application/json' } }).catch(() => null);
+                if (!jawaban?.ok) return;
+                const { count, latest } = await jawaban.json();
+                let angka = menu.querySelector('.count');
+                if (!angka) {
+                    angka = menu.appendChild(document.createElement('span'));
+                    angka.className = 'count';
+                }
+                angka.textContent = count;
+                angka.hidden = count === 0;
+                if (count > terakhir) {
+                    kabar.textContent = latest;
+                    kabar.hidden = false;
+                }
+                terakhir = count;
+            }, 30000);
+        })();
+    </script>
 @endsection

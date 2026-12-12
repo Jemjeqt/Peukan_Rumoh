@@ -7,13 +7,15 @@
         ['Produk', 'pedagang.products.index', 'pedagang.products.*', 'kotak', 0],
         ['Pesanan', 'pedagang.orders.index', 'pedagang.orders.*', 'struk', $pesananBaru],
         ['Return', 'pedagang.returns.index', 'pedagang.returns.*', 'balik', $returnMenunggu],
+        ['Transaksi', 'pedagang.transactions.index', 'pedagang.transactions.*', 'dompet', 0],
         ['Ulasan', 'pedagang.reviews.index', 'pedagang.reviews.*', 'bintang', 0],
         ['Pesan', 'chat.index', 'chat.*', 'pesan', $pesanBaru],
+        ['Notifikasi', 'notifications.index', 'notifications.*', 'lonceng', auth()->user()->unreadNotifications()->count()],
         ['Toko', 'profile.index', 'profile.*', 'orang', 0],
     ];
 @endphp
 @foreach ($menu as [$label, $rute, $pola, $ikon, $jumlah])
-    <a href="{{ route($rute) }}" @class(['on' => request()->routeIs($pola)])>
+    <a href="{{ route($rute) }}" @class(['on' => request()->routeIs($pola)]) @if ($ikon === 'lonceng') id="menu-notifikasi" @endif>
         <x-ikon :nama="$ikon" />{{ $label }}
         @if ($jumlah)
             <span class="count">{{ $jumlah }}</span>

@@ -64,6 +64,12 @@
                         <q>{{ $review->comment }}</q>
                     @endif
                     <span><span class="stars">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span> {{ $review->user->name ?? 'Anonim' }}, {{ $review->created_at->diffForHumans() }}</span>
+                    @if ($review->reply)
+                        <div class="reply">
+                            <b>Balasan toko</b>
+                            <p>{{ $review->reply }}</p>
+                        </div>
+                    @endif
                 </div>
             @empty
                 <p class="sub">Belum ada ulasan untuk produk ini.</p>

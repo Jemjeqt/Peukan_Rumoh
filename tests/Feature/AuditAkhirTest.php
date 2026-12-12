@@ -97,9 +97,13 @@ class AuditAkhirTest extends TestCase
 
         $this->actingAs($orangLain)
             ->get(route('chat.show', ['user' => $this->pembeli, 'order_id' => $order->id]))
-            ->assertOk()->assertDontSee("Pesanan #{$order->id}");
+            ->assertForbidden();
 
         $this->postJson(route('chat.send', $this->pembeli), ['body' => 'Halo', 'order_id' => $order->id])
+            ->assertForbidden();
+
+        $this->actingAs($this->pedagang)
+            ->postJson(route('chat.send', $this->pembeli), ['body' => 'Halo', 'order_id' => 999999])
             ->assertJsonValidationErrors('order_id');
         $this->assertSame(0, Message::count());
     }

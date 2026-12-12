@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Notifications\TugasBaru;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +29,7 @@ class Order extends Model
         'phone',
         'notes',
         'paid_at',
+        'processed_at',
         'picked_up_at',
         'delivered_at',
         'kurir_assigned_at',
@@ -37,10 +40,52 @@ class Order extends Model
         'total' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
         'paid_at' => 'datetime',
+        'processed_at' => 'datetime',
         'picked_up_at' => 'datetime',
         'delivered_at' => 'datetime',
         'kurir_assigned_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::updated(function (Order $order) {
+            if ($order->wasChanged('status') && $order->status === 'paid') {
+                $order->items()->with('product.user')->get()->pluck('product.user')->filter()->unique('id')
+                    ->each->notify(new TugasBaru(
+                        'Pesanan baru',
+                        "Pesanan #{$order->id} sudah dibayar dan menunggu diproses.",
+                        route('pedagang.orders.show', $order, false),
+                    ));
+            }
+
+            if ($order->wasChanged(['status', 'kurir_id']) && $order->status === 'ready_pickup') {
+                $order->kurir()->first()?->notify(new TugasBaru(
+                    'Tugas antar baru',
+                    "Pesanan #{$order->id} siap diambil.",
+                    route('kurir.deliveries.show', $order, false),
+                ));
+            }
+        });
+    }
+
+    /** Pesanan yang pernah dibayar. paid_at adalah satu-satunya penanda, termasuk untuk pesanan yang dibatalkan setelah dibayar. */
+    public function scopePaidOnce(Builder $query): void
+    {
+        $query->whereNotNull('paid_at');
+    }
+
+    /** Penjualan yang dihitung sebagai pendapatan: dibayar, tidak batal, dananya tidak dikembalikan. */
+    public function scopeSale(Builder $query): void
+    {
+        $query->paidOnce()
+            ->where('status', '!=', 'cancelled')
+            ->whereDoesntHave('productReturn', fn($q) => $q->where('type', 'refund')->where('status', 'completed'));
+    }
+
+    public function wasPaid(): bool
+    {
+        return $this->paid_at !== null;
+    }
 
     // Relationships
     public function user(): BelongsTo

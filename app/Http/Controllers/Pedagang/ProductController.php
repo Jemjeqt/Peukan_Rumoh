@@ -7,8 +7,10 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Support\Pemantau;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -80,14 +82,11 @@ class ProductController extends Controller
             abort(403);
         }
 
-        $product->load('reviews.user', 'orderItems.order');
+        $product->load('reviews.user');
 
-        // Get sales stats — hanya hitung order yang valid (bukan cancelled/pending)
-        $validItems = $product->orderItems->filter(fn($item) =>
-            $item->order && !in_array($item->order->status, ['cancelled', 'pending'])
-        );
-        $totalSold    = $validItems->sum('quantity');
-        $totalRevenue = $validItems->sum(fn($item) => $item->quantity * $item->price);
+        $sold = $product->orderItems()->whereHas('order', fn($q) => $q->sale());
+        $totalSold    = (clone $sold)->sum('quantity');
+        $totalRevenue = $sold->sum('subtotal');
         $avgRating    = $product->reviews->avg('rating');
 
         return view('pedagang.products.show', compact('product', 'totalSold', 'totalRevenue', 'avgRating'));
@@ -119,19 +118,38 @@ class ProductController extends Controller
             'category' => ['required', 'string', Rule::exists('categories', 'name')->where('is_active', true)],
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
             'is_active' => 'boolean',
+            'stock_awal' => 'nullable|integer',
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
+        $stockAwal = $validated['stock_awal'] ?? null;
+        unset($validated['stock_awal']);
 
-        if ($request->hasFile('image')) {
-            // Delete old image
-            if ($product->image && !str_starts_with($product->image, 'http') && Storage::disk('public')->exists($product->image)) {
-                Storage::disk('public')->delete($product->image);
+        DB::transaction(function () use ($request, $product, $validated, $stockAwal) {
+            $stok = Product::lockForUpdate()->find($product->id)->stock;
+
+            if ($stockAwal !== null) {
+                if ((int) $validated['stock'] === (int) $stockAwal) {
+                    unset($validated['stock']);
+                } elseif ($stok !== (int) $stockAwal) {
+                    throw ValidationException::withMessages([
+                        'stock' => "Stok berubah menjadi $stok selama form dibuka. Periksa angkanya lalu simpan lagi.",
+                    ]);
+                }
             }
-            $validated['image'] = $request->file('image')->store('products', 'public');
-        }
 
-        $product->update($validated);
+            if ($request->hasFile('image')) {
+                // Delete old image
+                if ($product->image && !str_starts_with($product->image, 'http') && Storage::disk('public')->exists($product->image)) {
+                    Storage::disk('public')->delete($product->image);
+                }
+                $validated['image'] = $request->file('image')->store('products', 'public');
+            }
+
+            $product->update($validated);
+        });
+
+        $product->refresh();
         Pemantau::reviewProduct($product, $validated['is_active']);
 
         return $this->savedResponse($product, 'Produk berhasil diupdate');

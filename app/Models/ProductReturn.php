@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\TugasBaru;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -38,6 +39,40 @@ class ProductReturn extends Model
         'refund_sent_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (ProductReturn $return) {
+            $return->order->seller?->notify(new TugasBaru(
+                'Permintaan return baru',
+                "Return #{$return->id} menunggu keputusan Anda.",
+                route('pedagang.returns.show', $return, false),
+            ));
+        });
+
+        static::updated(function (ProductReturn $return) {
+            if ($return->wasChanged('status') && $return->status === 'received') {
+                $return->order->seller?->notify(new TugasBaru(
+                    'Barang return diterima',
+                    "Return #{$return->id} sudah sampai. Kirim barang pengganti atau pengembalian uang.",
+                    route('pedagang.returns.show', $return, false),
+                ));
+            }
+
+            $tugas = [
+                'pickup' => ['kurir_id', 'kurir', "Return #{$return->id} siap diambil dari pembeli."],
+                'replacement_shipping' => ['replacement_kurir_id', 'replacementKurir', "Barang pengganti return #{$return->id} siap diantar."],
+            ][$return->status] ?? null;
+
+            if ($tugas && $return->wasChanged(['status', $tugas[0]])) {
+                $return->{$tugas[1]}()->first()?->notify(new TugasBaru(
+                    'Tugas return baru',
+                    $tugas[2],
+                    route('kurir.returns.show', $return, false),
+                ));
+            }
+        });
+    }
 
     public function user(): BelongsTo
     {

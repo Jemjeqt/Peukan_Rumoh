@@ -41,7 +41,21 @@
         </div>
         <div>
             @forelse ($reviews as $review)
-                <x-ulasan :review="$review" :keterangan="($review->product->name ?? 'Produk') . ', pesanan #' . $review->order_id . ', ' . $review->created_at->translatedFormat('d M Y')" />
+                @php($galat = $errors->getBag('balasan' . $review->id))
+                <x-ulasan :review="$review" :keterangan="($review->product->name ?? 'Produk') . ', pesanan #' . $review->order_id . ', ' . $review->created_at->translatedFormat('d M Y')">
+                    <details class="reply-form" @if ($galat->any()) open @endif>
+                        <summary class="btn btn-ghost btn-sm">{{ $review->reply ? 'Ubah balasan' : 'Balas' }}</summary>
+                        <form action="{{ route('pedagang.reviews.reply', $review) }}" method="POST">
+                            @csrf
+                            <div class="field">
+                                <label for="reply-{{ $review->id }}">Balasan, maksimal 500 karakter</label>
+                                <textarea class="input" id="reply-{{ $review->id }}" name="reply" maxlength="500" required>{{ $review->reply }}</textarea>
+                                @if ($galat->any()) <div class="hint err">{{ $galat->first('reply') }}</div> @endif
+                            </div>
+                            <button type="submit" class="btn btn-sm">Kirim balasan</button>
+                        </form>
+                    </details>
+                </x-ulasan>
             @empty
                 <x-kosong ikon="bintang" judul="Belum ada ulasan">
                     Ulasan dari pembeli tampil di sini.

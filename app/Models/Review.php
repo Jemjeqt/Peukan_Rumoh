@@ -13,6 +13,12 @@ class Review extends Model
         'order_id',
         'rating',
         'comment',
+        'reply',
+        'replied_at',
+    ];
+
+    protected $casts = [
+        'replied_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
