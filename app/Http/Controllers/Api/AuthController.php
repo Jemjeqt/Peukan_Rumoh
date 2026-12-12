@@ -16,7 +16,7 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|min:6|confirmed',
             'role' => 'nullable|in:pembeli,pedagang,kurir',
             'phone' => 'nullable|string|max:20',
@@ -103,11 +103,11 @@ class AuthController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
+            'name' => 'sometimes|required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string',
-            'store_name' => 'nullable|string|max:255',
-            'store_description' => 'nullable|string',
+            'address' => 'nullable|string|max:500',
+            'store_name' => $user->isPedagang() ? 'sometimes|required|string|max:255' : 'nullable|string|max:255',
+            'store_description' => 'nullable|string|max:1000',
         ]);
 
         $user->update($validated);
@@ -133,15 +133,16 @@ class AuthController extends Controller
         $user = $request->user();
 
         // Delete old avatar if exists
-        if ($user->store_logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->store_logo)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->store_logo);
+        $old = $user->getRawOriginal('avatar');
+        if ($old && \Illuminate\Support\Facades\Storage::disk('public')->exists($old)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
         }
 
         // Store new avatar
         $path = $request->file('avatar')->store('avatars', 'public');
 
         // Update user with new avatar path
-        $user->update(['store_logo' => $path]);
+        $user->update(['avatar' => $path]);
 
         return response()->json([
             'success' => true,
