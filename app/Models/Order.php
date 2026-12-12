@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Notifications\TugasBaru;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,8 +15,11 @@ class Order extends Model
 {
     public const SHIPPING_COST = 5000; // Rp 5.000 ongkos kirim
 
+    public const PAYMENT_METHODS = ['cash', 'bank_transfer', 'e_wallet'];
+
     protected $fillable = [
         'user_id',
+        'seller_id',
         'kurir_id',
         'total',
         'shipping_cost',
@@ -24,6 +29,7 @@ class Order extends Model
         'phone',
         'notes',
         'paid_at',
+        'processed_at',
         'picked_up_at',
         'delivered_at',
         'kurir_assigned_at',
@@ -34,15 +40,62 @@ class Order extends Model
         'total' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
         'paid_at' => 'datetime',
+        'processed_at' => 'datetime',
         'picked_up_at' => 'datetime',
         'delivered_at' => 'datetime',
         'kurir_assigned_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (Order $order) {
+            if ($order->wasChanged('status') && $order->status === 'paid') {
+                $order->items()->with('product.user')->get()->pluck('product.user')->filter()->unique('id')
+                    ->each->notify(new TugasBaru(
+                        'Pesanan baru',
+                        "Pesanan #{$order->id} sudah dibayar dan menunggu diproses.",
+                        route('pedagang.orders.show', $order, false),
+                    ));
+            }
+
+            if ($order->wasChanged(['status', 'kurir_id']) && $order->status === 'ready_pickup') {
+                $order->kurir()->first()?->notify(new TugasBaru(
+                    'Tugas antar baru',
+                    "Pesanan #{$order->id} siap diambil.",
+                    route('kurir.deliveries.show', $order, false),
+                ));
+            }
+        });
+    }
+
+    /** Pesanan yang pernah dibayar. paid_at adalah satu-satunya penanda, termasuk untuk pesanan yang dibatalkan setelah dibayar. */
+    public function scopePaidOnce(Builder $query): void
+    {
+        $query->whereNotNull('paid_at');
+    }
+
+    /** Penjualan yang dihitung sebagai pendapatan: dibayar, tidak batal, dananya tidak dikembalikan. */
+    public function scopeSale(Builder $query): void
+    {
+        $query->paidOnce()
+            ->where('status', '!=', 'cancelled')
+            ->whereDoesntHave('productReturn', fn($q) => $q->where('type', 'refund')->where('status', 'completed'));
+    }
+
+    public function wasPaid(): bool
+    {
+        return $this->paid_at !== null;
+    }
+
     // Relationships
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'seller_id');
     }
 
     public function kurir(): BelongsTo
@@ -85,11 +138,12 @@ class Order extends Model
                 return ['product' => $product, 'quantity' => $cart->quantity];
             });
 
-            $orders = $lines->groupBy(fn($line) => $line['product']->user_id)->map(function ($storeLines) use ($userId, $attributes) {
+            $orders = $lines->groupBy(fn($line) => $line['product']->user_id)->map(function ($storeLines, $sellerId) use ($userId, $attributes) {
                 $subtotal = $storeLines->sum(fn($line) => $line['quantity'] * $line['product']->price);
 
                 $order = self::create($attributes + [
                     'user_id' => $userId,
+                    'seller_id' => $sellerId,
                     'total' => $subtotal + self::SHIPPING_COST,
                     'shipping_cost' => self::SHIPPING_COST,
                     'status' => 'pending',
@@ -137,16 +191,15 @@ class Order extends Model
             $this->kurir_id,
             $this->productReturn?->kurir_id,
             $this->productReturn?->replacement_kurir_id,
-        ])->merge($this->items()->with('product')->get()->pluck('product.user_id'))->filter();
+            $this->seller_id,
+        ])->filter();
 
         return collect($userIds)->every(fn(int $id) => $pihak->contains($id));
     }
 
     public function containsProductsOf(int $userId): bool
     {
-        return $this->items()
-            ->whereHas('product', fn($query) => $query->where('user_id', $userId))
-            ->exists();
+        return $this->seller_id === $userId;
     }
 
     // Status helpers

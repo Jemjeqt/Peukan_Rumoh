@@ -47,9 +47,10 @@ class Pemantau
     }
 
     /**
-     * Menonaktifkan produk yang melanggar kriteria dan mengaktifkannya lagi setelah diperbaiki.
+     * Menonaktifkan produk yang melanggar kriteria. Setelah diperbaiki, tahanan dilepas
+     * dan produk tampil sesuai pilihan pedagang.
      */
-    public static function reviewProduct(Product $product): void
+    public static function reviewProduct(Product $product, bool $tampilkan = true): void
     {
         $reasons = [];
         if (blank($product->image)) {
@@ -76,7 +77,7 @@ class Pemantau
         if ($reasons) {
             $product->update(['is_active' => false, 'rejection_reason' => Str::limit(implode('; ', $reasons), 250)]);
         } elseif ($product->rejection_reason) {
-            $product->update(['is_active' => true, 'rejection_reason' => null]);
+            $product->update(['is_active' => $tampilkan, 'rejection_reason' => null]);
         }
     }
 
@@ -175,19 +176,26 @@ class Pemantau
 
     private static function cancelUnprocessedOrders(): void
     {
-        $limit = now()->subHours(config('pemantauan.batas_proses_jam'));
-
-        self::each(
-            Order::where('status', 'paid')->where('paid_at', '<=', $limit),
-            function (Order $order) {
-                $order->cancel('Tidak diproses pedagang. Dana dikembalikan (simulasi).');
-
-                $seller = $order->items->first()?->product?->user;
-                if ($seller) {
-                    self::recordViolation($seller, 'pesanan_tidak_diproses', $order);
-                }
-            }
+        self::cancelStalled(
+            Order::where('status', 'paid')->where('paid_at', '<=', now()->subHours(config('pemantauan.batas_proses_jam'))),
+            'Tidak diproses pedagang. Dana dikembalikan (simulasi).'
         );
+        self::cancelStalled(
+            Order::where('status', 'processing')->where('processed_at', '<=', now()->subHours(config('pemantauan.batas_siap_jam'))),
+            'Tidak disiapkan pedagang sampai batas waktu. Dana dikembalikan (simulasi).'
+        );
+    }
+
+    private static function cancelStalled($query, string $reason): void
+    {
+        self::each($query, function (Order $order) use ($reason) {
+            $order->cancel($reason);
+
+            $seller = $order->items->first()?->product?->user;
+            if ($seller) {
+                self::recordViolation($seller, 'pesanan_tidak_diproses', $order);
+            }
+        });
     }
 
     private static function completeDeliveredOrders(): void

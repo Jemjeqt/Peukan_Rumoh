@@ -9,6 +9,7 @@ return [
 
     'batas_bayar_jam' => 24,
     'batas_proses_jam' => 48,
+    'batas_siap_jam' => 24,
     'batas_ambil_jam' => 24,
     'batas_konfirmasi_hari' => 3,
     'batas_respons_return_hari' => 3,

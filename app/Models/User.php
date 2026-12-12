@@ -25,6 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'store_name',
         'store_description',
         'store_logo',
+        'avatar',
     ];
 
     protected $hidden = [
@@ -45,10 +46,10 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    // Accessor for avatar (maps to store_logo)
-    public function getAvatarAttribute(): ?string
+    // Foto profil; selama belum ada, logo toko yang dipakai.
+    public function getAvatarAttribute(?string $value): ?string
     {
-        return $this->store_logo;
+        return $value ?? $this->store_logo;
     }
 
     // Role Checks
@@ -65,6 +66,36 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isPembeli(): bool
     {
         return $this->role === 'pembeli';
+    }
+
+    /**
+     * Chat hanya untuk pihak yang saling berurusan: percakapan yang sudah ada,
+     * pembeli yang bertanya ke pedagang, atau dua pihak dalam satu pesanan.
+     */
+    public function bolehMengobrolDengan(User $lain): bool
+    {
+        if ($this->id === $lain->id) {
+            return false;
+        }
+
+        if ($this->isPembeli() && $lain->isPedagang()) {
+            return true;
+        }
+
+        if (Message::conversation($this->id, $lain->id)->exists()) {
+            return true;
+        }
+
+        $terlibat = fn (int $id) => function (Builder $query) use ($id) {
+            $query->where('user_id', $id)
+                ->orWhere('seller_id', $id)
+                ->orWhere('kurir_id', $id)
+                ->orWhereHas('productReturn', fn (Builder $return) => $return
+                    ->where('kurir_id', $id)
+                    ->orWhere('replacement_kurir_id', $id));
+        };
+
+        return Order::where($terlibat($this->id))->where($terlibat($lain->id))->exists();
     }
 
     public function isSuspended(): bool
