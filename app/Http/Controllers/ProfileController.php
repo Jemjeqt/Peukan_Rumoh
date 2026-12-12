@@ -86,11 +86,17 @@ class ProfileController extends Controller
             $validated['store_logo'] = $validated['store_logo']->store('store-logos', 'public');
         }
 
-        if ($validated['email'] !== $user->email && !$user->isPembeli() && !$user->is_approved) {
+        $emailBerubah = $validated['email'] !== $user->email && !$user->isPembeli();
+        if ($emailBerubah) {
             $user->forceFill(['email_verified_at' => null]);
         }
 
         $user->update($validated);
+
+        if ($emailBerubah) {
+            rescue(fn() => $user->sendEmailVerificationNotification());
+        }
+
         Pemantau::activate($user);
     }
 
