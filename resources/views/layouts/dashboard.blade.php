@@ -20,7 +20,7 @@
             <header class="head-row">
                 <div class="head-title">
                     @hasSection('back_url')
-                        <a href="@yield('back_url')" class="back" aria-label="@yield('back_label', 'Kembali')"><x-ikon nama="panah-kiri" /></a>
+                        <a href="@yield('back_url')" class="back"><span><x-ikon nama="panah-kiri" /></span>@yield('back_label', 'Kembali')</a>
                     @endif
                     <div>
                         <h1 class="h1">@yield('page_title', 'Dashboard')</h1>

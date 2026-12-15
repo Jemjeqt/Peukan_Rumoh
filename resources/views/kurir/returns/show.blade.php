@@ -11,7 +11,7 @@
 @section('page_title', 'Return #' . $return->id)
 @section('page_subtitle', $return->type_label . ', ' . $return->status_label)
 @section('back_url', route('kurir.returns.index'))
-@section('back_label', 'Kembali ke return')
+@section('back_label', 'Daftar return')
 
 @section('content')
     <x-tahapan-return :return="$return" />

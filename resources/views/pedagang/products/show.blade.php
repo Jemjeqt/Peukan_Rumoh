@@ -4,7 +4,7 @@
 @section('page_title', $product->name)
 @section('page_subtitle', $product->category . ', dibuat ' . $product->created_at->translatedFormat('d M Y'))
 @section('back_url', route('pedagang.products.index'))
-@section('back_label', 'Kembali ke daftar produk')
+@section('back_label', 'Daftar produk')
 
 @section('content')
     @if ($product->rejection_reason)

@@ -4,7 +4,7 @@
 @section('page_title', 'Pesanan ' . ($order->user->name ?? ''))
 @section('page_subtitle', '#' . $order->id . ', ' . $order->created_at->translatedFormat('d M Y, H:i') . ', ' . $order->status_label)
 @section('back_url', route('pedagang.orders.index'))
-@section('back_label', 'Kembali ke daftar pesanan')
+@section('back_label', 'Daftar pesanan')
 
 @section('content')
     @if ($order->cancel_reason)

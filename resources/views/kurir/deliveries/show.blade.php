@@ -9,7 +9,7 @@
 @section('page_title', 'Pengiriman #' . $order->id)
 @section('page_subtitle', $order->status_label)
 @section('back_url', route('kurir.deliveries.index'))
-@section('back_label', 'Kembali ke pengiriman')
+@section('back_label', 'Pengiriman')
 
 @section('content')
     @if ($ke !== null)

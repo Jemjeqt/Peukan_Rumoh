@@ -4,7 +4,7 @@
 @section('page_title', 'Return ' . ($return->user->name ?? ''))
 @section('page_subtitle', '#' . $return->id . ', pesanan #' . $return->order_id . ', ' . $return->type_label . ', ' . $return->status_label)
 @section('back_url', route('pedagang.returns.index'))
-@section('back_label', 'Kembali ke daftar return')
+@section('back_label', 'Daftar return')
 
 @section('content')
     <x-tahapan-return :return="$return" />
