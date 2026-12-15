@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-class AppTextField extends StatelessWidget {
+class AppTextField extends StatefulWidget {
   final TextEditingController controller;
   final String label;
   final bool obscure;
@@ -21,8 +21,20 @@ class AppTextField extends StatelessWidget {
   });
 
   @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  bool _tersembunyi = true;
+
+  @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final controller = widget.controller;
+    final label = widget.label;
+    final obscure = widget.obscure;
+    final tanpaKoreksi =
+        obscure || widget.keyboardType == TextInputType.emailAddress;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -42,11 +54,30 @@ class AppTextField extends StatelessWidget {
           ),
           TextFormField(
             controller: controller,
-            obscureText: obscure,
-            maxLines: obscure ? 1 : maxLines,
-            maxLength: maxLength,
-            keyboardType: keyboardType,
-            validator: validator,
+            obscureText: obscure && _tersembunyi,
+            maxLines: obscure ? 1 : widget.maxLines,
+            maxLength: widget.maxLength,
+            keyboardType: widget.keyboardType,
+            validator: widget.validator,
+            textCapitalization: TextCapitalization.none,
+            autocorrect: !tanpaKoreksi,
+            enableSuggestions: !tanpaKoreksi,
+            decoration: InputDecoration(
+              suffixIcon: obscure
+                  ? IconButton(
+                      tooltip: _tersembunyi
+                          ? 'Tampilkan password'
+                          : 'Sembunyikan password',
+                      icon: Icon(
+                        _tersembunyi
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () =>
+                          setState(() => _tersembunyi = !_tersembunyi),
+                    )
+                  : null,
+            ),
             buildCounter: (
               _, {
               required currentLength,
