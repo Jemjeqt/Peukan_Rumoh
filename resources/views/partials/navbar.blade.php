@@ -42,6 +42,9 @@
         </div>
     @else
         <div class="nav-end">
+            @if (\App\Http\Controllers\UnduhAplikasiController::tersedia())
+                <a href="{{ route('welcome') }}#aplikasi" class="nav-link"><x-ikon nama="unduh" /> Aplikasi</a>
+            @endif
             <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">Masuk</a>
             <a href="{{ route('register') }}" class="btn btn-sm">Daftar</a>
         </div>
