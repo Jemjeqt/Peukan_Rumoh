@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\UnduhAplikasiController;
 
 // Pedagang Controllers
 use App\Http\Controllers\Pedagang\DashboardController as PedagangDashboardController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\ChatController;
 
 // Public routes
 Route::get('/', [HomeController::class, 'welcome'])->name('welcome');
+Route::get('/unduh-aplikasi', UnduhAplikasiController::class)->name('apk.unduh');
 
 // Guest routes (login, register, forgot password)
 Route::middleware('guest')->group(function () {
