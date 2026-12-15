@@ -376,8 +376,8 @@ class _RevenueCard extends StatelessWidget {
             const SizedBox(height: 20),
             BarChartMini(
               values: [for (final d in data.daily) d.amount],
-              labels: _hurufHari(data.daily.length),
-              barColor: scheme.diBlok.withValues(alpha: 0.2),
+              labels: _namaHari(data.daily.length),
+              barColor: scheme.diBlok.withValues(alpha: 0.55),
               highlightColor: scheme.diBlok,
               labelColor: scheme.diBlok.withValues(alpha: 0.7),
             ),
@@ -396,14 +396,11 @@ class _RevenueCard extends StatelessWidget {
   }
 }
 
-List<String> _hurufHari(int jumlah) {
+List<String> _namaHari(int jumlah) {
   final hariIni = DateTime.now();
   return [
     for (var i = jumlah - 1; i >= 0; i--)
-      DateFormat(
-        'E',
-        'id_ID',
-      ).format(hariIni.subtract(Duration(days: i)))[0].toUpperCase(),
+      DateFormat('E', 'id_ID').format(hariIni.subtract(Duration(days: i))),
   ];
 }
 
