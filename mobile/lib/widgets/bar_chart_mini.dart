@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Batang sederhana tanpa library grafik. Batang terakhir disorot.
+/// Kapsul tipis tanpa library grafik: lintasan redup, isi setinggi nilainya.
+/// Kapsul terakhir disorot.
 class BarChartMini extends StatelessWidget {
+  static const _tinggiKapsul = 110.0;
+  static const _lebarKapsul = 16.0;
+
   final List<double> values;
   final List<String> labels;
   final Color barColor;
@@ -20,41 +24,49 @@ class BarChartMini extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final max = values.fold<double>(0, (a, b) => b > a ? b : a);
+    final lintasan = highlightColor.withValues(alpha: 0.12);
+    const bulat = BorderRadius.all(Radius.circular(_lebarKapsul / 2));
 
     return SizedBox(
-      height: 150,
+      height: _tinggiKapsul + 30,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           for (var i = 0; i < values.length; i++)
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                      height: max == 0 ? 10 : 10 + 84 * (values[i] / max),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Container(
+                    width: _lebarKapsul,
+                    height: _tinggiKapsul,
+                    alignment: Alignment.bottomCenter,
+                    decoration: BoxDecoration(
+                      color: lintasan,
+                      borderRadius: bulat,
+                    ),
+                    child: Container(
+                      height: max == 0 ? 0 : _tinggiKapsul * (values[i] / max),
                       decoration: BoxDecoration(
                         color: i == values.length - 1
                             ? highlightColor
                             : barColor,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: bulat,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      labels[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: labelColor,
-                      ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    labels[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: labelColor,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
         ],

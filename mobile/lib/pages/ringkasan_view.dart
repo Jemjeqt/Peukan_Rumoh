@@ -134,7 +134,7 @@ class _GrafikBulanan extends StatelessWidget {
           BarChartMini(
             values: [for (final m in data.monthly) m.amount],
             labels: [for (final m in data.monthly) m.label.split(' ').first],
-            barColor: scheme.onSurface.withValues(alpha: 0.12),
+            barColor: scheme.onSurface.withValues(alpha: 0.35),
             highlightColor: scheme.onSurface,
             labelColor: scheme.onSurfaceVariant,
           ),
