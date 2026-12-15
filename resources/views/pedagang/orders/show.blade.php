@@ -3,9 +3,8 @@
 @section('title', 'Pesanan #' . $order->id)
 @section('page_title', 'Pesanan ' . ($order->user->name ?? ''))
 @section('page_subtitle', '#' . $order->id . ', ' . $order->created_at->translatedFormat('d M Y, H:i') . ', ' . $order->status_label)
-@section('header_actions')
-    <a href="{{ route('pedagang.orders.index') }}" class="btn btn-ghost">Kembali ke daftar</a>
-@endsection
+@section('back_url', route('pedagang.orders.index'))
+@section('back_label', 'Kembali ke daftar pesanan')
 
 @section('content')
     @if ($order->cancel_reason)

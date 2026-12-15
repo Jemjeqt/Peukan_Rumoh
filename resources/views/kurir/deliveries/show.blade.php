@@ -8,9 +8,8 @@
 @section('title', 'Pengiriman #' . $order->id)
 @section('page_title', 'Pengiriman #' . $order->id)
 @section('page_subtitle', $order->status_label)
-@section('header_actions')
-    <a href="{{ route('kurir.deliveries.index') }}" class="btn btn-ghost">Kembali ke pengiriman</a>
-@endsection
+@section('back_url', route('kurir.deliveries.index'))
+@section('back_label', 'Kembali ke pengiriman')
 
 @section('content')
     @if ($ke !== null)

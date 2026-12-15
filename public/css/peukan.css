@@ -29,6 +29,11 @@ code, .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .92e
 .h2:first-child { margin-top: 0; }
 .head-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .head-row > :first-child { margin-right: auto; }
+.head-title { display: flex; align-items: center; gap: 14px; }
+.back { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1.5px solid var(--tinta); border-radius: 50%; color: var(--tinta); }
+.back:hover { background: var(--isian); }
+.back:focus-visible { outline: 3px solid var(--hijau); outline-offset: 2px; }
+.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* tombol */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 20px; border: 1px solid transparent; border-radius: 40px; background: var(--hijau); color: #fff; font: inherit; font-weight: 600; font-size: 13px; text-decoration: none; cursor: pointer; }
