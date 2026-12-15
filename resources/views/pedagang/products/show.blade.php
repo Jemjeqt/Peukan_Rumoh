@@ -3,9 +3,8 @@
 @section('title', $product->name)
 @section('page_title', $product->name)
 @section('page_subtitle', $product->category . ', dibuat ' . $product->created_at->translatedFormat('d M Y'))
-@section('header_actions')
-    <a href="{{ route('pedagang.products.index') }}" class="btn btn-ghost">Kembali ke daftar</a>
-@endsection
+@section('back_url', route('pedagang.products.index'))
+@section('back_label', 'Daftar produk')
 
 @section('content')
     @if ($product->rejection_reason)

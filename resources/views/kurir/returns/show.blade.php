@@ -10,9 +10,8 @@
 @section('title', 'Return #' . $return->id)
 @section('page_title', 'Return #' . $return->id)
 @section('page_subtitle', $return->type_label . ', ' . $return->status_label)
-@section('header_actions')
-    <a href="{{ route('kurir.returns.index') }}" class="btn btn-ghost">Kembali ke return</a>
-@endsection
+@section('back_url', route('kurir.returns.index'))
+@section('back_label', 'Daftar return')
 
 @section('content')
     <x-tahapan-return :return="$return" />

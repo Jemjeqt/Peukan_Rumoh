@@ -29,6 +29,12 @@ code, .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .92e
 .h2:first-child { margin-top: 0; }
 .head-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .head-row > :first-child { margin-right: auto; }
+.head-title { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.back { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 16px 4px 4px; border: 1px solid var(--garis); border-radius: 40px; background: #fff; color: var(--tinta); font-size: 13px; font-weight: 600; text-decoration: none; }
+.back span { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--hijau); color: #fff; }
+.back:hover { border-color: var(--hijau); }
+.back:focus-visible { outline: 3px solid var(--hijau); outline-offset: 2px; }
+.back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* tombol */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 20px; border: 1px solid transparent; border-radius: 40px; background: var(--hijau); color: #fff; font: inherit; font-weight: 600; font-size: 13px; text-decoration: none; cursor: pointer; }

@@ -18,11 +18,16 @@
             @include('partials.flash')
             @include('partials.status-akun')
             <header class="head-row">
-                <div>
-                    <h1 class="h1">@yield('page_title', 'Dashboard')</h1>
-                    @hasSection('page_subtitle')
-                        <p class="sub">@yield('page_subtitle')</p>
+                <div class="head-title">
+                    @hasSection('back_url')
+                        <a href="@yield('back_url')" class="back"><span><x-ikon nama="panah-kiri" /></span>@yield('back_label', 'Kembali')</a>
                     @endif
+                    <div>
+                        <h1 class="h1">@yield('page_title', 'Dashboard')</h1>
+                        @hasSection('page_subtitle')
+                            <p class="sub">@yield('page_subtitle')</p>
+                        @endif
+                    </div>
                 </div>
                 @yield('header_actions')
             </header>

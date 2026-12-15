@@ -3,9 +3,8 @@
 @section('title', 'Return #' . $return->id)
 @section('page_title', 'Return ' . ($return->user->name ?? ''))
 @section('page_subtitle', '#' . $return->id . ', pesanan #' . $return->order_id . ', ' . $return->type_label . ', ' . $return->status_label)
-@section('header_actions')
-    <a href="{{ route('pedagang.returns.index') }}" class="btn btn-ghost">Kembali ke daftar</a>
-@endsection
+@section('back_url', route('pedagang.returns.index'))
+@section('back_label', 'Daftar return')
 
 @section('content')
     <x-tahapan-return :return="$return" />

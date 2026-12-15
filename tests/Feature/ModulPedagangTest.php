@@ -89,6 +89,22 @@ class ModulPedagangTest extends TestCase
         return $this->actingAs($seller)->get(route('pedagang.dashboard'))->assertOk();
     }
 
+    public function test_halaman_detail_dan_form_produk_punya_tombol_kembali(): void
+    {
+        $seller = $this->user('pedagang');
+        $product = $this->product($seller);
+
+        $this->actingAs($seller)->get(route('pedagang.products.show', $product))
+            ->assertOk()
+            ->assertSee('href="'.route('pedagang.products.index').'" class="back"', false);
+        $this->actingAs($seller)->get(route('pedagang.products.create'))
+            ->assertOk()
+            ->assertSee('href="'.route('pedagang.products.index').'" class="back"', false);
+        $this->actingAs($seller)->get(route('pedagang.products.edit', $product))
+            ->assertOk()
+            ->assertSee('href="'.route('pedagang.products.show', $product).'" class="back"', false);
+    }
+
     public function test_b1_grafik_enam_bulan_berurutan_pada_tanggal_31(): void
     {
         $this->travelTo('2026-12-31 10:00:00');
