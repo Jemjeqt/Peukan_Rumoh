@@ -190,6 +190,9 @@ resources/views/
 ├── pembeli/ pedagang/ kurir/
 └── auth/ chat/ profile/
 
+mobile/
+└── pedagang/             Aplikasi Flutter Pedagang (satu folder per peran)
+
 public/css/peukan.css     Seluruh gaya tampilan web
 routes/                   web.php, api.php, channels.php, console.php
 database/                 migrations, seeders, factories
