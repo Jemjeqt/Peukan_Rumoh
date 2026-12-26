@@ -41,3 +41,4 @@ __pycache__/
 
 # Berkas khusus hosting pribadi
 /public/index.production.php
+.DS_Store
