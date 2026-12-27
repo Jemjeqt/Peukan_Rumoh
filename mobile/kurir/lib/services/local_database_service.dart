@@ -41,6 +41,19 @@ class LocalDatabaseService {
     }
   }
 
+  Future<void> replaceDeliveries(
+    List<String> statuses,
+    List<dynamic> deliveries,
+  ) {
+    return _database.transaction(() async {
+      await (_database.delete(
+        _database.cachedDeliveries,
+      )..where((table) => table.status.isIn(statuses))).go();
+
+      await saveDeliveries(deliveries);
+    });
+  }
+
   Future<List<Map<String, dynamic>>> getDeliveries() async {
     final records = await _database.select(_database.cachedDeliveries).get();
 

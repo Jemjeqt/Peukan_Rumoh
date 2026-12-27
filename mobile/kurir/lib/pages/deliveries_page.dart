@@ -123,8 +123,12 @@ class _DeliveriesPageState extends State<DeliveriesPage> {
 
       final latestDeliveries = items is List ? items : [];
 
-      // 3. Simpan hasil API ke SQLite.
-      await _localDatabase.saveDeliveries(latestDeliveries);
+      // 3. Ganti cache sesuai tab yang sedang dibuka.
+      await _localDatabase.replaceDeliveries(switch (_selectedTab) {
+        0 => ['ready_pickup'],
+        1 => ['shipped'],
+        _ => ['delivered', 'completed'],
+      }, latestDeliveries);
 
       if (!mounted) return;
 

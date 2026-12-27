@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
 import '../database/database_provider.dart';
@@ -11,24 +11,19 @@ import 'local_database_service.dart';
 class ApiService {
   static const String _tokenKey = 'auth_token';
   static const Duration _timeout = Duration(seconds: 20);
+  static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
-  Future<String?> getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_tokenKey);
+  Future<String?> getToken() {
+    return _storage.read(key: _tokenKey);
   }
 
-  Future<void> saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, token);
+  Future<void> saveToken(String token) {
+    return _storage.write(key: _tokenKey, value: token);
   }
 
   Future<void> clearToken() async {
-    final prefs = await SharedPreferences.getInstance();
+    await _storage.delete(key: _tokenKey);
 
-    // Hapus token autentikasi.
-    await prefs.remove(_tokenKey);
-
-    // Hapus data pengiriman milik kurir sebelumnya.
     await LocalDatabaseService(DatabaseProvider.database).clearDeliveries();
   }
 

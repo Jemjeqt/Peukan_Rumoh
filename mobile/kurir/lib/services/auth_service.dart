@@ -101,7 +101,9 @@ class AuthService {
           user['role'] == 'kurir' &&
           user['is_approved'] == true;
     } catch (_) {
-      return false;
+      // Token sudah dihapus ApiService kalau server membalas 401.
+      // Jika server offline, token tetap tersimpan.
+      return await _api.getToken() != null;
     }
   }
 }

@@ -145,22 +145,7 @@ class ChatController extends Controller
                 'nullable',
                 'integer',
                 function (string $attribute, mixed $value, \Closure $gagal) use ($saya, $user) {
-                    $order = Order::find($value);
-
-                    $terlibat = $order && (
-                        in_array($saya, [
-                            $order->user_id,
-                            $order->seller_id,
-                            $order->kurir_id,
-                        ]) &&
-                        in_array($user->id, [
-                            $order->user_id,
-                            $order->seller_id,
-                            $order->kurir_id,
-                        ])
-                    );
-
-                    if (! $terlibat) {
+                    if (! Order::find($value)?->involves($saya, $user->id)) {
                         $gagal('Pesanan tidak melibatkan percakapan ini.');
                     }
                 },

@@ -141,7 +141,14 @@ class _DashboardPageState extends State<DashboardPage> {
         _loading = false;
       });
     } catch (e) {
+      final token = await _api.getToken();
+
       if (!mounted) return;
+
+      if (token == null) {
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+        return;
+      }
 
       setState(() {
         _error = e.toString().replaceFirst('Exception: ', '');
@@ -712,9 +719,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
               ),
       ),
-      bottomNavigationBar: _loading || _error != null
-          ? null
-          : _buildBottomNavigation(),
+      bottomNavigationBar: _loading ? null : _buildBottomNavigation(),
     );
   }
 }
