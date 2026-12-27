@@ -13,6 +13,11 @@ use App\Http\Controllers\Api\Pedagang\NotificationController as PedagangNotifica
 use App\Http\Controllers\Api\Pedagang\ProfileController as PedagangProfileController;
 use App\Http\Controllers\Api\Pedagang\ReviewController as PedagangReviewController;
 use App\Http\Controllers\Api\Pedagang\TransactionController as PedagangTransactionController;
+use App\Http\Controllers\Api\Kurir\DashboardController as KurirDashboardController;
+use App\Http\Controllers\Api\Kurir\DeliveryController as KurirDeliveryController;
+use App\Http\Controllers\Api\Kurir\ReturnController as KurirReturnController;
+use App\Http\Controllers\Api\Kurir\ChatController as KurirChatController;
+use App\Http\Controllers\Api\Kurir\NotificationController as KurirNotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -85,6 +90,41 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/products/{product}', [ProductController::class, 'update']);
         Route::delete('/products/{product}', [ProductController::class, 'destroy']);
         Route::post('/products/{product}/image', [ProductController::class, 'uploadImage']);
+    });
+
+// Kurir: dashboard dan pengiriman
+Route::middleware(['kurir', 'approved'])
+    ->prefix('kurir')
+    ->group(function () {
+        // Dashboard
+        Route::get('/dashboard', [KurirDashboardController::class, 'index']);
+
+        // Daftar dan riwayat pengiriman
+        Route::get('/deliveries', [KurirDeliveryController::class, 'index']);
+        Route::get('/deliveries/history', [KurirDeliveryController::class, 'history']);
+
+        // Detail pengiriman
+        Route::get('/deliveries/{order}', [KurirDeliveryController::class, 'show']);
+
+        // Aksi pengiriman
+        Route::post('/deliveries/{order}/pickup', [KurirDeliveryController::class, 'pickup']);
+        Route::post('/deliveries/{order}/deliver', [KurirDeliveryController::class, 'deliver']);
+
+        // Return Kurir
+        Route::get('/returns', [KurirReturnController::class, 'index']);
+        Route::get('/returns/{return}', [KurirReturnController::class, 'show']);
+
+        Route::post('/returns/{return}/pickup', [KurirReturnController::class, 'pickup']);
+        Route::post('/returns/{return}/deliver', [KurirReturnController::class, 'deliver']);
+        Route::post('/returns/{return}/deliver-replacement', [KurirReturnController::class, 'deliverReplacement']);
+
+        Route::get('/chats', [KurirChatController::class, 'index']);
+        Route::get('/chats/{user}', [KurirChatController::class, 'show']);
+        Route::post('/chats/{user}', [KurirChatController::class, 'store']);
+
+        Route::get('/notifications', [KurirNotificationController::class, 'index']);
+        Route::post('/notifications/read-all', [KurirNotificationController::class, 'readAll']);
+        Route::post('/notifications/{notification}/read', [KurirNotificationController::class, 'read']);
     });
 
     // Buyer cart management
