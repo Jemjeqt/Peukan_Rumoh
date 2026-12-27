@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Api\Kurir;
 
 use App\Http\Controllers\Controller;
@@ -10,7 +11,8 @@ class DashboardController extends Controller
 {
     public function index(): JsonResponse
     {
-       $user = \Illuminate\Support\Facades\Auth::user();
+        $user = \Illuminate\Support\Facades\Auth::user();
+
         $stats = [
             'pending_pickup' => Order::where('kurir_id', $user->id)
                 ->where('status', 'ready_pickup')
@@ -30,7 +32,7 @@ class DashboardController extends Controller
                 ->count(),
 
             'total_deliveries' => Order::where('kurir_id', $user->id)
-                 ->count(),
+                ->count(),
 
             'total_earnings' => Order::where('kurir_id', $user->id)
                 ->where('status', 'completed')
@@ -45,18 +47,24 @@ class DashboardController extends Controller
                 ->whereIn('status', ['pickup', 'delivering'])
                 ->count()
                 + ProductReturn::where('replacement_kurir_id', $user->id)
-                ->where('status', 'replacement_shipping')
-                ->count(),
+                    ->where('status', 'replacement_shipping')
+                    ->count(),
         ];
 
-        $pendingPickups = Order::with(['user', 'items.product'])
+        $pendingPickups = Order::with([
+            'user:id,name',
+            'items.product:id,name,image',
+        ])
             ->where('kurir_id', $user->id)
             ->where('status', 'ready_pickup')
             ->latest()
             ->limit(5)
             ->get();
 
-        $inDelivery = Order::with(['user', 'items.product'])
+        $inDelivery = Order::with([
+            'user:id,name',
+            'items.product:id,name,image',
+        ])
             ->where('kurir_id', $user->id)
             ->where('status', 'shipped')
             ->latest()

@@ -18,8 +18,8 @@ class ReturnController extends Controller
         $kurirId = Auth::id();
 
         $query = ProductReturn::with([
-            'user',
-            'order.items.product',
+            'user:id,name',
+            'order.items.product:id,name,image',
         ])->where(function ($q) use ($kurirId) {
             $q->where('kurir_id', $kurirId)
                 ->orWhere('replacement_kurir_id', $kurirId);
@@ -66,8 +66,8 @@ class ReturnController extends Controller
         }
 
         $return->load([
-            'user',
-            'order.items.product',
+            'user:id,name',
+            'order.items.product:id,name,image',
         ]);
 
         return response()->json([

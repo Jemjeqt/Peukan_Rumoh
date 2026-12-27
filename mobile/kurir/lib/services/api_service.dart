@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
+import '../database/database_provider.dart';
+import 'local_database_service.dart';
 
 class ApiService {
   static const String _tokenKey = 'auth_token';
@@ -22,7 +24,12 @@ class ApiService {
 
   Future<void> clearToken() async {
     final prefs = await SharedPreferences.getInstance();
+
+    // Hapus token autentikasi.
     await prefs.remove(_tokenKey);
+
+    // Hapus data pengiriman milik kurir sebelumnya.
+    await LocalDatabaseService(DatabaseProvider.database).clearDeliveries();
   }
 
   Future<Map<String, dynamic>> request(
@@ -88,7 +95,6 @@ class ApiService {
       }
 
       final message = decoded['message']?.toString();
-
       final errors = decoded['errors'];
 
       if (errors is Map && errors.isNotEmpty) {

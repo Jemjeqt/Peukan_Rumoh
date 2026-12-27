@@ -18,8 +18,8 @@ class DeliveryController extends Controller
         $kurirId = Auth::id();
 
         $query = Order::with([
-            'user',
-            'items.product',
+            'user:id,name',
+            'items.product:id,name,image',
         ])->where('kurir_id', $kurirId);
 
         if ($request->filled('status')) {
@@ -50,8 +50,8 @@ class DeliveryController extends Controller
     public function history(): JsonResponse
     {
         $deliveries = Order::with([
-            'user',
-            'items.product',
+            'user:id,name',
+            'items.product:id,name,image',
         ])
             ->where('kurir_id', Auth::id())
             ->where('status', 'completed')
@@ -78,8 +78,8 @@ class DeliveryController extends Controller
         }
 
         $order->load([
-            'user',
-            'items.product',
+            'user:id,name',
+            'items.product:id,name,image',
         ]);
 
         return response()->json([

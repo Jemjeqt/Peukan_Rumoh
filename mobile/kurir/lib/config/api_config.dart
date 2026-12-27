@@ -1,11 +1,24 @@
 class ApiConfig {
   ApiConfig._();
 
-  // Flutter Web di Mac
-  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  // Konfigurasi server dapat diatur melalui --dart-define.
+  // Default diarahkan ke VPS untuk kebutuhan build release.
+  static const String scheme = String.fromEnvironment(
+    'API_SCHEME',
+    defaultValue: 'https',
+  );
 
-  // Android Emulator:
-  // static const String baseUrl = 'http://10.0.2.2:8000/api';
+  static const String host = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: 'peukanrumoh.sikc.my.id',
+  );
+
+  static const String port = String.fromEnvironment(
+    'API_PORT',
+    defaultValue: '443',
+  );
+
+  static const String baseUrl = '$scheme://$host:$port/api';
 
   static const String register = '/register';
   static const String login = '/login';
